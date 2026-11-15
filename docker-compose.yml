@@ -1,43 +1,86 @@
-version: '3'
-
 services:
-  payload:
-    image: node:22.23.5-alpine
-    ports:
-      - '3000:3000'
-    volumes:
-      - .:/home/node/app
-      - node_modules:/home/node/app/node_modules
-    working_dir: /home/node/app/
-    command: sh -c "corepack enable && corepack prepare pnpm@latest --activate && pnpm install && pnpm dev"
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: barbershop_app
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://payload:${DB_PASSWORD}@db:5432/barbershop
+      S3_ENDPOINT: http://minio:9000
     depends_on:
-      - mongo
-      # - postgres
-    env_file:
-      - .env
-
-  # Ensure your DATABASE_URL uses 'mongo' as the hostname ie. mongodb://mongo/my-db-name
-  mongo:
-    image: mongo:latest
+      db:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
     ports:
-      - '27017:27017'
-    command:
-      - --storageEngine=wiredTiger
-    volumes:
-      - data:/data/db
-    logging:
-      driver: none
+      - "3000:3000"
+    networks:
+      - barbershop_net
 
-  # Uncomment the following to use postgres
-  # postgres:
-  #   restart: always
-  #   image: postgres:latest
-  #   volumes:
-  #     - pgdata:/var/lib/postgresql/data
-  #   ports:
-  #     - "5432:5432"
+  db:
+    image: postgres:16-alpine
+    container_name: barbershop_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: payload
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: barbershop
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payload -d barbershop"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5432:5432"
+    networks:
+      - barbershop_net
+
+  minio:
+    image: pgsty/silo:latest
+    container_name: barbershop_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ACCESS_KEY_ID}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_ACCESS_KEY}
+      MINIO_BROWSER_REDIRECT_URL: http://${DOMAIN}:9003
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "silo", "healthcheck", "live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    ports:
+      - "9002:9000" # Puerto 9002 para la API (no choca con el 9000 de tu otro MinIO)
+      - "9003:9001" # Puerto 9003 para la Consola Web (no choca con el 9001)
+    networks:
+      - barbershop_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: barbershop_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - app
+    networks:
+      - barbershop_net
 
 volumes:
-  data:
-  # pgdata:
-  node_modules:
+  postgres_data:
+  minio_data:
+
+networks:
+  barbershop_net:
+    driver: bridge
