@@ -1,5 +1,8 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { s3Storage } from '@payloadcms/storage-s3'
+import { es } from '@payloadcms/translations/languages/es'
+import { en } from '@payloadcms/translations/languages/en'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
@@ -7,6 +10,10 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Media } from './collections/Media'
+import { Barbers } from './collections/Barbers'
+import { Services } from './collections/Services'
+import { DaysOff } from './collections/DaysOff'
+import { Appointments } from './collections/Appointments'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -18,7 +25,18 @@ export default buildConfig({
       baseDir: path.resolve(dirname),
     },
   },
-  collections: [Users, Media],
+  i18n: {
+    supportedLanguages: { es, en },
+    fallbackLanguage: 'es', // Español por defecto
+  },
+  collections: [
+    Users,
+    Media,
+    Barbers,
+    Services,
+    DaysOff,
+    Appointments,
+  ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -30,5 +48,23 @@ export default buildConfig({
     },
   }),
   sharp,
-  plugins: [],
+  plugins: [
+    s3Storage({
+      collections: {
+        media: {
+          prefix: 'barbers',
+        },
+      },
+      bucket: process.env.S3_BUCKET || 'barbershop-media',
+      config: {
+        forcePathStyle: true,
+        region: process.env.S3_REGION || 'us-east-1',
+        endpoint: process.env.S3_ENDPOINT || 'http://127.0.0.1:9002',
+        credentials: {
+          accessKeyId: process.env.S3_ACCESS_KEY_ID || 'minioadmin',
+          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || 'minioadmin',
+        },
+      },
+    }),
+  ],
 })
