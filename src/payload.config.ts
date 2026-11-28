@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
+import { Clients } from './collections/Clients'
 import { Media } from './collections/Media'
 import { Barbers } from './collections/Barbers'
 import { Services } from './collections/Services'
@@ -27,10 +28,11 @@ export default buildConfig({
   },
   i18n: {
     supportedLanguages: { es, en },
-    fallbackLanguage: 'es', // Español por defecto
+    fallbackLanguage: 'es', // Default language
   },
   collections: [
     Users,
+    Clients,
     Media,
     Barbers,
     Services,

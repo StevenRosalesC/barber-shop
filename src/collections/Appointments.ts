@@ -13,18 +13,19 @@ export const Appointments: CollectionConfig = {
     },
   },
   admin: {
-    useAsTitle: 'clientName',
-    defaultColumns: ['clientName', 'barber', 'service', 'startTime', 'status', 'clientPhone'],
+    useAsTitle: 'id',
+    defaultColumns: ['client', 'barber', 'service', 'startTime', 'status'],
   },
   access: {
     read: () => true,
-    create: () => true,
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    create: () => true, // Clients can create appointments through booking wizard
+    update: ({ req: { user } }) => Boolean(user), // Admin only
+    delete: ({ req: { user } }) => Boolean(user), // Admin only
   },
   hooks: {
     beforeChange: [
       async ({ data, req }) => {
+        // Automatically calculate endTime based on service duration
         if (data.startTime && data.service) {
           const serviceId = typeof data.service === 'object' ? data.service.id : data.service
 
@@ -43,6 +44,16 @@ export const Appointments: CollectionConfig = {
     ],
   },
   fields: [
+    {
+      name: 'client',
+      type: 'relationship',
+      relationTo: 'clients',
+      required: true,
+      label: {
+        es: 'Cliente',
+        en: 'Client',
+      },
+    },
     {
       type: 'row',
       fields: [
@@ -111,52 +122,11 @@ export const Appointments: CollectionConfig = {
       ],
     },
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'clientName',
-          type: 'text',
-          required: true,
-          label: {
-            es: 'Nombre del cliente',
-            en: 'Client name',
-          },
-          admin: {
-            width: '33%',
-          },
-        },
-        {
-          name: 'clientEmail',
-          type: 'email',
-          required: true,
-          label: {
-            es: 'Correo electrónico',
-            en: 'Email address',
-          },
-          admin: {
-            width: '33%',
-          },
-        },
-        {
-          name: 'clientPhone',
-          type: 'text',
-          required: true,
-          label: {
-            es: 'Teléfono / WhatsApp',
-            en: 'Phone / WhatsApp',
-          },
-          admin: {
-            width: '34%',
-          },
-        },
-      ],
-    },
-    {
       name: 'notes',
       type: 'textarea',
       label: {
-        es: 'Notas adicionales del cliente',
-        en: 'Additional client notes',
+        es: 'Notas de la reserva (indicadas por el cliente)',
+        en: 'Booking notes (client notes)',
       },
     },
     {

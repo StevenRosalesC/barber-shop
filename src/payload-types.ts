@@ -68,6 +68,7 @@ export interface Config {
   blocks: {};
   collections: {
     users: User;
+    clients: Client;
     media: Media;
     barbers: Barber;
     services: Service;
@@ -81,6 +82,7 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
+    clients: ClientsSelect<false> | ClientsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     barbers: BarbersSelect<false> | BarbersSelect<true>;
     services: ServicesSelect<false> | ServicesSelect<true>;
@@ -151,6 +153,22 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients".
+ */
+export interface Client {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  /**
+   * Only visible to barbershop staff
+   */
+  internalNotes?: string | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -228,13 +246,11 @@ export interface DaysOff {
  */
 export interface Appointment {
   id: number;
+  client: number | Client;
   barber: number | Barber;
   service: number | Service;
   startTime: string;
   endTime?: string | null;
-  clientName: string;
-  clientEmail: string;
-  clientPhone: string;
   notes?: string | null;
   status: 'confirmed' | 'pending' | 'cancelled' | 'completed';
   updatedAt: string;
@@ -267,6 +283,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'clients';
+        value: number | Client;
       } | null)
     | ({
         relationTo: 'media';
@@ -356,6 +376,18 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "clients_select".
+ */
+export interface ClientsSelect<T extends boolean = true> {
+  name?: T;
+  email?: T;
+  phone?: T;
+  internalNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
@@ -425,13 +457,11 @@ export interface DaysOffSelect<T extends boolean = true> {
  * via the `definition` "appointments_select".
  */
 export interface AppointmentsSelect<T extends boolean = true> {
+  client?: T;
   barber?: T;
   service?: T;
   startTime?: T;
   endTime?: T;
-  clientName?: T;
-  clientEmail?: T;
-  clientPhone?: T;
   notes?: T;
   status?: T;
   updatedAt?: T;
