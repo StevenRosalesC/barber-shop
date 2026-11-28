@@ -15,6 +15,7 @@ import { Barbers } from './collections/Barbers'
 import { Services } from './collections/Services'
 import { DaysOff } from './collections/DaysOff'
 import { Appointments } from './collections/Appointments'
+import { LandingPage } from './globals/LandingPage'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -38,6 +39,9 @@ export default buildConfig({
     Services,
     DaysOff,
     Appointments,
+  ],
+  globals: [
+    LandingPage,
   ],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
