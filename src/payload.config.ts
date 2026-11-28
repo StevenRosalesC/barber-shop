@@ -1,6 +1,7 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { es } from '@payloadcms/translations/languages/es'
 import { en } from '@payloadcms/translations/languages/en'
 import path from 'path'
@@ -70,6 +71,20 @@ export default buildConfig({
           accessKeyId: process.env.S3_ACCESS_KEY_ID || 'minioadmin',
           secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || 'minioadmin',
         },
+      },
+    }),
+    mcpPlugin({
+      collections: {
+        users: { enabled: true },
+        clients: { enabled: true },
+        media: { enabled: true },
+        barbers: { enabled: true },
+        services: { enabled: true },
+        'days-off': { enabled: true },
+        appointments: { enabled: true },
+      },
+      globals: {
+        'landing-page': { enabled: true },
       },
     }),
   ],

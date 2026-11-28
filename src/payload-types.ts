@@ -64,6 +64,7 @@ export type SupportedTimezones =
 export interface Config {
   auth: {
     users: UserAuthOperations;
+    'payload-mcp-api-keys': PayloadMcpApiKeyAuthOperations;
   };
   blocks: {};
   collections: {
@@ -74,6 +75,7 @@ export interface Config {
     services: Service;
     'days-off': DaysOff;
     appointments: Appointment;
+    'payload-mcp-api-keys': PayloadMcpApiKey;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -88,6 +90,7 @@ export interface Config {
     services: ServicesSelect<false> | ServicesSelect<true>;
     'days-off': DaysOffSelect<false> | DaysOffSelect<true>;
     appointments: AppointmentsSelect<false> | AppointmentsSelect<true>;
+    'payload-mcp-api-keys': PayloadMcpApiKeysSelect<false> | PayloadMcpApiKeysSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -97,19 +100,41 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'landing-page': LandingPage;
+  };
+  globalsSelect: {
+    'landing-page': LandingPageSelect<false> | LandingPageSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
   };
-  user: User;
+  user: User | PayloadMcpApiKey;
   jobs: {
     tasks: unknown;
     workflows: unknown;
   };
 }
 export interface UserAuthOperations {
+  forgotPassword: {
+    email: string;
+    password: string;
+  };
+  login: {
+    email: string;
+    password: string;
+  };
+  registerFirstUser: {
+    email: string;
+    password: string;
+  };
+  unlock: {
+    email: string;
+    password: string;
+  };
+}
+export interface PayloadMcpApiKeyAuthOperations {
   forgotPassword: {
     email: string;
     password: string;
@@ -257,6 +282,170 @@ export interface Appointment {
   createdAt: string;
 }
 /**
+ * API keys control which collections, resources, tools, and prompts MCP clients can access
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys".
+ */
+export interface PayloadMcpApiKey {
+  id: number;
+  /**
+   * The user that the API key is associated with.
+   */
+  user: number | User;
+  /**
+   * A useful label for the API key.
+   */
+  label?: string | null;
+  /**
+   * The purpose of the API key.
+   */
+  description?: string | null;
+  users?: {
+    /**
+     * Allow clients to find users.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create users.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update users.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete users.
+     */
+    delete?: boolean | null;
+  };
+  clients?: {
+    /**
+     * Allow clients to find clients.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create clients.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update clients.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete clients.
+     */
+    delete?: boolean | null;
+  };
+  media?: {
+    /**
+     * Allow clients to find media.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create media.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update media.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete media.
+     */
+    delete?: boolean | null;
+  };
+  barbers?: {
+    /**
+     * Allow clients to find barbers.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create barbers.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update barbers.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete barbers.
+     */
+    delete?: boolean | null;
+  };
+  services?: {
+    /**
+     * Allow clients to find services.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create services.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update services.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete services.
+     */
+    delete?: boolean | null;
+  };
+  daysOff?: {
+    /**
+     * Allow clients to find days-off.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create days-off.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update days-off.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete days-off.
+     */
+    delete?: boolean | null;
+  };
+  appointments?: {
+    /**
+     * Allow clients to find appointments.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to create appointments.
+     */
+    create?: boolean | null;
+    /**
+     * Allow clients to update appointments.
+     */
+    update?: boolean | null;
+    /**
+     * Allow clients to delete appointments.
+     */
+    delete?: boolean | null;
+  };
+  landingPage?: {
+    /**
+     * Allow clients to find landing-page global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update landing-page global.
+     */
+    update?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
+  collection: 'payload-mcp-api-keys';
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -307,12 +496,21 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'appointments';
         value: number | Appointment;
+      } | null)
+    | ({
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
       } | null);
   globalSlug?: string | null;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   updatedAt: string;
   createdAt: string;
 }
@@ -322,10 +520,15 @@ export interface PayloadLockedDocument {
  */
 export interface PayloadPreference {
   id: number;
-  user: {
-    relationTo: 'users';
-    value: number | User;
-  };
+  user:
+    | {
+        relationTo: 'users';
+        value: number | User;
+      }
+    | {
+        relationTo: 'payload-mcp-api-keys';
+        value: number | PayloadMcpApiKey;
+      };
   key?: string | null;
   value?:
     | {
@@ -469,6 +672,83 @@ export interface AppointmentsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-mcp-api-keys_select".
+ */
+export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
+  user?: T;
+  label?: T;
+  description?: T;
+  users?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  clients?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  media?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  barbers?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  services?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  daysOff?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  appointments?:
+    | T
+    | {
+        find?: T;
+        create?: T;
+        update?: T;
+        delete?: T;
+      };
+  landingPage?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
@@ -506,6 +786,216 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landing-page".
+ */
+export interface LandingPage {
+  id: number;
+  hero: {
+    /**
+     * Keep short (max 3-4 words, e.g. "HAIRCUTS & BEARD RITUAL")
+     */
+    eyebrow?: string | null;
+    /**
+     * Max 2 lines on desktop. Punchy and high-impact.
+     */
+    title: string;
+    /**
+     * Max 20 words to ensure primary CTA remains visible above the fold.
+     */
+    subtitle?: string | null;
+    primaryCtaLabel: string;
+    primaryCtaUrl: string;
+    secondaryCtaEnabled?: boolean | null;
+    secondaryCtaLabel?: string | null;
+    secondaryCtaUrl?: string | null;
+    backgroundImage?: (number | null) | Media;
+    mobileImage?: (number | null) | Media;
+  };
+  trustStrip?: {
+    enabled?: boolean | null;
+    items?:
+      | {
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  bentoExperience: {
+    badge?: string | null;
+    title: string;
+    subtitle?: string | null;
+    items?:
+      | {
+          title: string;
+          size?: ('standard' | 'large') | null;
+          description: string;
+          tag?: string | null;
+          image?: (number | null) | Media;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  featuredServices: {
+    badge?: string | null;
+    title: string;
+    subtitle?: string | null;
+    /**
+     * Select 3 to 6 key services to keep a clean, focused presentation.
+     */
+    services: (number | Service)[];
+    viewAllCtaLabel?: string | null;
+  };
+  lookbook: {
+    badge?: string | null;
+    title: string;
+    instagramHandle?: string | null;
+    instagramUrl?: string | null;
+    items?:
+      | {
+          image?: (number | null) | Media;
+          styleTag?: string | null;
+          barber?: (number | null) | Barber;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  testimonials: {
+    badge?: string | null;
+    title: string;
+    googleReviewUrl?: string | null;
+    items?:
+      | {
+          author: string;
+          rating: number;
+          serviceDone?: string | null;
+          review: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  faq: {
+    badge?: string | null;
+    title: string;
+    items?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "landing-page_select".
+ */
+export interface LandingPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        eyebrow?: T;
+        title?: T;
+        subtitle?: T;
+        primaryCtaLabel?: T;
+        primaryCtaUrl?: T;
+        secondaryCtaEnabled?: T;
+        secondaryCtaLabel?: T;
+        secondaryCtaUrl?: T;
+        backgroundImage?: T;
+        mobileImage?: T;
+      };
+  trustStrip?:
+    | T
+    | {
+        enabled?: T;
+        items?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+      };
+  bentoExperience?:
+    | T
+    | {
+        badge?: T;
+        title?: T;
+        subtitle?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              size?: T;
+              description?: T;
+              tag?: T;
+              image?: T;
+              id?: T;
+            };
+      };
+  featuredServices?:
+    | T
+    | {
+        badge?: T;
+        title?: T;
+        subtitle?: T;
+        services?: T;
+        viewAllCtaLabel?: T;
+      };
+  lookbook?:
+    | T
+    | {
+        badge?: T;
+        title?: T;
+        instagramHandle?: T;
+        instagramUrl?: T;
+        items?:
+          | T
+          | {
+              image?: T;
+              styleTag?: T;
+              barber?: T;
+              id?: T;
+            };
+      };
+  testimonials?:
+    | T
+    | {
+        badge?: T;
+        title?: T;
+        googleReviewUrl?: T;
+        items?:
+          | T
+          | {
+              author?: T;
+              rating?: T;
+              serviceDone?: T;
+              review?: T;
+              id?: T;
+            };
+      };
+  faq?:
+    | T
+    | {
+        badge?: T;
+        title?: T;
+        items?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
