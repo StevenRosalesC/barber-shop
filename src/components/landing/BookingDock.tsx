@@ -55,11 +55,11 @@ export function BookingDock({ services }: BookingDockProps = {}) {
   return (
     <section
       id="booking-dock"
-      className="w-full bg-atelier-surface-low py-24 sm:py-32 px-6 lg:px-10 relative overflow-hidden"
+      className="w-full bg-atelier-surface-low py-16 sm:py-32 px-4 sm:px-6 lg:px-10 relative overflow-hidden"
     >
       <div className="absolute -bottom-24 -left-24 w-96 h-96 bg-atelier-gold/10 rounded-full blur-[140px] pointer-events-none" />
 
-      <div className="max-w-5xl mx-auto space-y-12 relative z-10" data-ui="booking">
+      <div className="max-w-5xl mx-auto space-y-8 sm:space-y-12 relative z-10" data-ui="booking">
         <div className="text-center space-y-3 max-w-2xl mx-auto">
           <span className="text-xs font-medium text-atelier-gold block">
             Agenda en tiempo real
@@ -67,14 +67,14 @@ export function BookingDock({ services }: BookingDockProps = {}) {
           <h2 className="text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-atelier-text font-normal">
             Asegura tu Sesión
           </h2>
-          <p className="text-sm sm:text-base text-atelier-secondary/80 font-light">
+          <p className="text-xs sm:text-base text-atelier-secondary/80 font-light">
             Selecciona tu servicio y horario preferido. Recibirás confirmación instantánea por WhatsApp y sincronización con tu Google Calendar.
           </p>
         </div>
 
         {/* Quick Reservation Interactive Card */}
-        <div className="bg-atelier-surface-high p-6 sm:p-10 rounded-sm">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="bg-atelier-surface-high p-5 sm:p-10 rounded-sm">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             {/* Column 1: Choose Service */}
             <div className="space-y-2">
               <label className="text-xs font-medium text-atelier-secondary block">
@@ -83,7 +83,7 @@ export function BookingDock({ services }: BookingDockProps = {}) {
               <select
                 value={selectedService}
                 onChange={(e) => setSelectedService(e.target.value)}
-                className="w-full bg-atelier-surface-low p-3.5 text-xs sm:text-sm text-atelier-text focus:outline-none rounded-sm"
+                className="w-full bg-atelier-surface-low p-3.5 text-base sm:text-sm text-atelier-text focus:outline-none rounded-sm"
               >
                 {displayServices.map((s) => (
                   <option key={s.id} value={String(s.id)}>
@@ -101,7 +101,7 @@ export function BookingDock({ services }: BookingDockProps = {}) {
               <select
                 value={selectedBarber}
                 onChange={(e) => setSelectedBarber(e.target.value)}
-                className="w-full bg-atelier-surface-low p-3.5 text-xs sm:text-sm text-atelier-text focus:outline-none rounded-sm"
+                className="w-full bg-atelier-surface-low p-3.5 text-base sm:text-sm text-atelier-text focus:outline-none rounded-sm"
               >
                 <option value="any">Cualquier maestro disponible (más rápido)</option>
                 <option value="julian">Julián V. · Master Barber (Visagismo)</option>
@@ -119,7 +119,7 @@ export function BookingDock({ services }: BookingDockProps = {}) {
                 type="date"
                 value={selectedDate}
                 onChange={(e) => setSelectedDate(e.target.value)}
-                className="w-full bg-atelier-surface-low p-3.5 text-xs sm:text-sm text-atelier-text focus:outline-none rounded-sm"
+                className="w-full bg-atelier-surface-low p-3.5 text-base sm:text-sm text-atelier-text focus:outline-none rounded-sm"
               />
             </div>
           </div>

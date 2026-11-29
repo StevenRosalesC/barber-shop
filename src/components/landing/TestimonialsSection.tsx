@@ -39,8 +39,8 @@ export function TestimonialsSection({
   const displayItems = items && items.length > 0 ? items : defaultItems
 
   return (
-    <section id="testimonios" className="w-full bg-atelier-surface-lowest py-24 sm:py-32 px-6 lg:px-10">
-      <div className="max-w-6xl mx-auto space-y-12">
+    <section id="testimonios" className="w-full bg-atelier-surface-lowest py-16 sm:py-32 px-4 sm:px-6 lg:px-10">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
           <div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-atelier-text font-normal">

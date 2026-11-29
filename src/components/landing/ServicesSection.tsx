@@ -56,8 +56,8 @@ export function ServicesSection({
   })
 
   return (
-    <section id="servicios" className="w-full bg-atelier-bg py-24 sm:py-32 px-6 lg:px-10">
-      <div className="max-w-6xl mx-auto space-y-12">
+    <section id="servicios" className="w-full bg-atelier-bg py-16 sm:py-32 px-4 sm:px-6 lg:px-10">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12">
         {/* Section Header with Category Tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
           <div>
@@ -72,10 +72,10 @@ export function ServicesSection({
           </div>
 
           {/* Filter Pills */}
-          <div className="inline-flex p-1 bg-atelier-surface-high gap-1 self-start md:self-auto rounded-sm">
+          <div className="inline-flex p-1 bg-atelier-surface-high gap-1 self-start md:self-auto rounded-sm overflow-x-auto max-w-full no-scrollbar">
             {(
               [
-                { id: 'all', label: 'Todos los servicios' },
+                { id: 'all', label: 'Todos' },
                 { id: 'cortes', label: 'Cortes' },
                 { id: 'barba', label: 'Barba' },
                 { id: 'rituales', label: 'Rituales' },
@@ -85,9 +85,9 @@ export function ServicesSection({
                 key={filter.id}
                 type="button"
                 onClick={() => setActiveFilter(filter.id)}
-                className={`px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                className={`px-3 sm:px-3.5 py-1.5 text-xs font-medium transition-colors shrink-0 rounded-xs active:scale-95 ${
                   activeFilter === filter.id
-                    ? 'bg-atelier-surface-highest text-atelier-accent'
+                    ? 'bg-atelier-surface-highest text-atelier-accent font-semibold shadow-xs'
                     : 'text-atelier-secondary hover:text-atelier-text'
                 }`}
               >

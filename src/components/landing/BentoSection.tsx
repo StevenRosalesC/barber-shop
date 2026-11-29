@@ -190,8 +190,8 @@ export function BentoSection({
   const displayItems = items && items.length > 0 ? items : defaultItems
 
   return (
-    <section id="experiencia" className="w-full bg-atelier-surface-lowest py-24 sm:py-32 px-6 lg:px-10">
-      <div className="max-w-6xl mx-auto space-y-12">
+    <section id="experiencia" className="w-full bg-atelier-surface-lowest py-16 sm:py-32 px-4 sm:px-6 lg:px-10">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12">
         <div className="space-y-2">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-atelier-text font-normal">
             {title}

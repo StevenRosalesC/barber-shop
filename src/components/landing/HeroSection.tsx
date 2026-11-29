@@ -32,7 +32,7 @@ export function HeroSection({
       : DEFAULT_EMBLEM
 
   return (
-    <section className="relative w-full min-h-[92dvh] overflow-hidden bg-atelier-surface-lowest px-6 lg:px-10 py-28 flex flex-col items-center justify-center text-center">
+    <section className="relative w-full min-h-[100svh] overflow-hidden bg-atelier-surface-lowest px-4 sm:px-6 lg:px-10 pt-28 pb-16 sm:py-28 flex flex-col items-center justify-center text-center">
       {/* Atmospheric Background Image with Moody Overlays */}
       <div className="absolute inset-0 pointer-events-none">
         <img
@@ -44,15 +44,15 @@ export function HeroSection({
         <div className="absolute inset-0 bg-gradient-to-t from-atelier-bg via-transparent to-black/60" />
       </div>
 
-      <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-4xl mx-auto w-full pt-6">
+      <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-4xl mx-auto w-full pt-2 sm:pt-6">
         {/* Centered Retro Barber Emblem */}
         {emblemUrl && (
-          <div className="mb-6 flex flex-col items-center">
+          <div className="mb-4 sm:mb-6 flex flex-col items-center">
             <div className="relative flex items-center justify-center">
               <div className="absolute inset-0 blur-2xl bg-black/50 scale-125 -z-10 rounded-full" />
               <img
                 alt="Barbershop Traditional Grooming Co Emblem"
-                className="w-24 sm:w-28 lg:w-32 h-auto object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
+                className="w-20 sm:w-28 lg:w-32 h-auto object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
                 src={emblemUrl}
               />
             </div>
@@ -60,26 +60,26 @@ export function HeroSection({
         )}
 
         {/* Monumental Typography Block */}
-        <div className="space-y-4 max-w-3xl mx-auto">
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-light uppercase tracking-tight text-atelier-text leading-[1.05]">
+        <div className="space-y-3 sm:space-y-4 max-w-3xl mx-auto">
+          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-light uppercase tracking-tight text-atelier-text leading-[1.1] sm:leading-[1.05]">
             {title}
           </h1>
-          <p className="text-sm sm:text-base lg:text-lg text-atelier-secondary max-w-2xl mx-auto font-light leading-relaxed pt-1">
+          <p className="text-xs sm:text-base lg:text-lg text-atelier-secondary max-w-2xl mx-auto font-light leading-relaxed pt-1">
             {subtitle}
           </p>
         </div>
 
         {/* Editorial Action Duo */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4 w-full max-w-md">
+        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md">
           <a
             href={primaryCtaUrl || '/booking'}
-            className="w-full sm:w-auto min-w-[200px] inline-flex items-center justify-center px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 text-sm font-medium transition-colors duration-150 rounded-sm"
+            className="w-full sm:w-auto min-w-[200px] inline-flex items-center justify-center px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 text-xs sm:text-sm font-semibold transition-colors duration-150 rounded-sm active:scale-[0.98]"
           >
             <span>{primaryCtaLabel || 'Reservar cita'}</span>
           </a>
           <a
             href={secondaryCtaUrl || '#servicios'}
-            className="w-full sm:w-auto min-w-[200px] inline-flex items-center justify-center px-8 py-3.5 bg-black/40 text-atelier-text text-sm font-medium hover:bg-white/10 transition-colors duration-150 rounded-sm"
+            className="w-full sm:w-auto min-w-[200px] inline-flex items-center justify-center px-8 py-3.5 bg-black/40 text-atelier-text text-xs sm:text-sm font-medium hover:bg-white/10 transition-colors duration-150 rounded-sm border border-atelier-border/50 active:scale-[0.98]"
           >
             <span>{secondaryCtaLabel || 'Explorar servicios'}</span>
           </a>

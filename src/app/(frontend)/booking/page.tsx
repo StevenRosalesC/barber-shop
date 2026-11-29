@@ -12,6 +12,8 @@ export const metadata: Metadata = {
   description: 'Reserva tu turno en línea en minutos. Selecciona servicio, barbero y horario en tiempo real.',
 }
 
+export const dynamic = 'force-dynamic'
+
 interface BookingPageProps {
   searchParams: Promise<{
     service?: string
@@ -83,7 +85,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
       />
 
       {/* Main Content Area */}
-      <main className="flex-1 pt-28 pb-20 px-6 lg:px-10">
+      <main className="flex-1 pt-24 sm:pt-28 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-10">
         <BookingWizard
           initialServices={activeServices}
           barbers={activeBarbers}

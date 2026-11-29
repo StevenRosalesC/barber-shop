@@ -40,8 +40,8 @@ export function LookbookSection({
   const displayItems = items && items.length > 0 ? items : defaultItems
 
   return (
-    <section id="lookbook" className="w-full bg-atelier-bg py-24 sm:py-32 px-6 lg:px-10">
-      <div className="max-w-6xl mx-auto space-y-12">
+    <section id="lookbook" className="w-full bg-atelier-bg py-16 sm:py-32 px-4 sm:px-6 lg:px-10">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-2">
           <div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-atelier-text font-normal">
@@ -56,7 +56,7 @@ export function LookbookSection({
             href={instagramUrl || 'https://instagram.com'}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-xs font-medium text-atelier-secondary hover:text-atelier-accent transition-colors"
+            className="inline-flex items-center gap-2 text-xs font-medium text-atelier-secondary hover:text-atelier-accent transition-colors self-start md:self-auto py-1"
           >
             <span>Seguir en Instagram</span>
             <span className="text-atelier-accent font-semibold">{instagramHandle}</span>
@@ -65,7 +65,7 @@ export function LookbookSection({
         </div>
 
         {/* 4-Column Editorial Lookbook Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {displayItems.map((item, idx) => {
             const mediaObj = typeof item.image === 'object' && item.image !== null ? item.image : null
             const imageUrl =
@@ -77,13 +77,13 @@ export function LookbookSection({
             return (
               <div
                 key={item.id || idx}
-                className="group relative overflow-hidden bg-atelier-surface-low aspect-[4/5] flex flex-col justify-end p-6 rounded-sm"
+                className="group relative overflow-hidden bg-atelier-surface-low aspect-[4/5] flex flex-col justify-end p-5 sm:p-6 rounded-sm"
               >
                 <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
                   <img
                     src={imageUrl as string}
                     alt={imageAlt}
-                    className="w-full h-full object-cover filter grayscale contrast-125 group-hover:grayscale-0 transition-[filter,transform] duration-500"
+                    className="w-full h-full object-cover filter contrast-110 sm:grayscale sm:contrast-125 sm:group-hover:grayscale-0 sm:group-hover:contrast-100 transition-[filter,transform] duration-500"
                     loading="lazy"
                   />
                 </div>

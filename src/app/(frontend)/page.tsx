@@ -13,6 +13,8 @@ import { PreFooterCta } from '@/components/landing/PreFooterCta'
 import { Footer } from '@/components/landing/Footer'
 import type { ServiceItem } from '@/types/landing'
 
+export const dynamic = 'force-dynamic'
+
 export default async function HomePage() {
   const payloadConfig = await config
   const payload = await getPayload({ config: payloadConfig })

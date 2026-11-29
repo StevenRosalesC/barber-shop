@@ -41,8 +41,8 @@ export function FaqSection({
   }
 
   return (
-    <section id="faq" className="w-full bg-atelier-bg py-24 sm:py-32 px-6 lg:px-10">
-      <div className="max-w-4xl mx-auto space-y-12">
+    <section id="faq" className="w-full bg-atelier-bg py-16 sm:py-32 px-4 sm:px-6 lg:px-10">
+      <div className="max-w-4xl mx-auto space-y-8 sm:space-y-12">
         <div className="text-center space-y-2">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl uppercase tracking-tight text-atelier-text font-normal">
             {title}

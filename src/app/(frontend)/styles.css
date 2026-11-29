@@ -40,6 +40,7 @@
     color: #e5e1e4;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
   body {
@@ -48,6 +49,43 @@
     background-color: #131315;
     color: #e5e1e4;
     font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Eliminate 300ms delay & prevent double-tap zoom delay */
+  button,
+  a,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"],
+  select {
+    touch-action: manipulation;
+  }
+
+  /* Prevent long-press selection on interactive controls */
+  button,
+  [role="button"],
+  .touch-control {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Prevent iOS Safari auto-zoom on input focus (< 16px triggers zoom) */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
+
+  /* Smooth scroll without scrollbars for mobile filter strips */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   .tabular-nums {

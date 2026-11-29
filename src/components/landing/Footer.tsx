@@ -111,9 +111,9 @@ export function Footer({ businessInfo }: FooterProps) {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-8 bg-atelier-bg -mx-6 -mb-16 p-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-light text-atelier-secondary/60">
+        <div className="pt-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] bg-atelier-bg -mx-6 -mb-16 p-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-light text-atelier-secondary/60">
           <p>© {new Date().getFullYear()} {brand} Apothecary. Todos los derechos reservados.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-6 flex-wrap justify-center">
             <a href="#faq" className="hover:text-atelier-gold transition-colors">
               Políticas de cancelación
             </a>
