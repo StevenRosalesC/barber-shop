@@ -145,5 +145,13 @@ export const Appointments: CollectionConfig = {
         { label: { es: 'Completada', en: 'Completed' }, value: 'completed' },
       ],
     },
+    {
+      name: 'reminderSent',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        description: 'Indica si ya se envió el recordatorio de 10 minutos previos',
+      },
+    },
   ],
 }

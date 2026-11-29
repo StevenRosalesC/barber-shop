@@ -278,6 +278,10 @@ export interface Appointment {
   endTime?: string | null;
   notes?: string | null;
   status: 'confirmed' | 'pending' | 'cancelled' | 'completed';
+  /**
+   * Indica si ya se envió el recordatorio de 10 minutos previos
+   */
+  reminderSent?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -667,6 +671,7 @@ export interface AppointmentsSelect<T extends boolean = true> {
   endTime?: T;
   notes?: T;
   status?: T;
+  reminderSent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

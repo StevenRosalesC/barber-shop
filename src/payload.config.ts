@@ -2,6 +2,7 @@ import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { es } from '@payloadcms/translations/languages/es'
 import { en } from '@payloadcms/translations/languages/en'
 import path from 'path'
@@ -44,6 +45,25 @@ export default buildConfig({
   globals: [
     LandingPage,
   ],
+  email: nodemailerAdapter({
+    defaultFromAddress: process.env.RESEND_DEFAULT_FROM || process.env.SMTP_FROM || 'citas@barbershop.local',
+    defaultFromName: process.env.RESEND_DEFAULT_FROM_NAME || process.env.SMTP_FROM_NAME || 'Limber Barbershop',
+    transportOptions: process.env.RESEND_API_KEY
+      ? {
+          host: 'smtp.resend.com',
+          port: 465,
+          secure: true,
+          auth: {
+            user: 'resend',
+            pass: process.env.RESEND_API_KEY,
+          },
+        }
+      : {
+          host: process.env.SMTP_HOST || '127.0.0.1',
+          port: Number(process.env.SMTP_PORT || 1025),
+          secure: false,
+        },
+  }),
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

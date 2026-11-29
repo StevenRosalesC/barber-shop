@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { NextRequest, NextResponse } from 'next/server'
 import { calculateAvailableSlots, zonedTimeToUtc, DEFAULT_BUSINESS_TIMEZONE } from '@/lib/availability'
+import { sendBookingEmails } from '@/lib/email'
 
 const BUSINESS_TIMEZONE = process.env.NEXT_PUBLIC_BUSINESS_TIMEZONE || DEFAULT_BUSINESS_TIMEZONE
 
@@ -213,6 +214,22 @@ export async function POST(req: NextRequest) {
       },
     })
 
+    // 7. Dispatch booking emails (Client confirmation + Barber notification)
+    sendBookingEmails({
+      payload,
+      clientName: clientDoc.name,
+      clientEmail: clientDoc.email,
+      clientPhone: clientDoc.phone,
+      barberName: targetBarber.name,
+      barberEmail: targetBarber.email,
+      serviceName: service.name,
+      servicePrice: service.price,
+      serviceDuration: service.duration,
+      date,
+      time,
+      notes: notes ? String(notes).trim() : undefined,
+    }).catch((err) => console.error('Error dispatching booking emails:', err))
+
     return NextResponse.json({
       success: true,
       appointment: {
@@ -241,6 +258,15 @@ export async function POST(req: NextRequest) {
     })
   } catch (error: any) {
     console.error('Error creating appointment:', error)
+
+    // Handle PostgreSQL unique constraint collision (code 23505)
+    if (error?.code === '23505' || String(error?.message).includes('unique_barber_appointment_slot')) {
+      return NextResponse.json(
+        { error: 'El horario seleccionado acaba de ser reservado por otro cliente. Por favor elige otro horario.' },
+        { status: 409 }
+      )
+    }
+
     return NextResponse.json(
       { error: error?.message || 'Error interno al procesar la reserva.' },
       { status: 500 }
