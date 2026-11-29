@@ -151,7 +151,7 @@ export const LandingPage: GlobalConfig = {
                     en: 'Hero background image (Desktop)',
                   },
                   admin: {
-                    width: '50%',
+                    width: '33%',
                   },
                 },
                 {
@@ -163,7 +163,23 @@ export const LandingPage: GlobalConfig = {
                     en: 'Mobile hero image (Optional)',
                   },
                   admin: {
-                    width: '50%',
+                    width: '33%',
+                  },
+                },
+                {
+                  name: 'emblemImage',
+                  type: 'relationship',
+                  relationTo: 'media',
+                  label: {
+                    es: 'Emblema retro central (Opcional)',
+                    en: 'Retro central emblem (Optional)',
+                  },
+                  admin: {
+                    width: '34%',
+                    description: {
+                      es: 'Sello o isotipo circular ubicado sobre el título principal',
+                      en: 'Circular logo or seal displayed above the main headline',
+                    },
                   },
                 },
               ],
@@ -346,6 +362,62 @@ export const LandingPage: GlobalConfig = {
                       admin: { width: '50%' },
                     },
                   ],
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'icon',
+                      type: 'text',
+                      defaultValue: 'ph:scissors',
+                      label: {
+                        es: 'Selector de Icono',
+                        en: 'Icon Selector',
+                      },
+                      admin: {
+                        width: '50%',
+                        components: {
+                          Field: '/components/admin/IconPickerField#IconPickerField',
+                        },
+                        description: {
+                          es: 'Explora y selecciona visualmente el icono con el buscador.',
+                          en: 'Explore and visually select the icon with the search bar.',
+                        },
+                      },
+                    },
+                    {
+                      name: 'metric',
+                      type: 'text',
+                      label: {
+                        es: 'Métrica o Cifra (Opcional)',
+                        en: 'Metric or Stat (Optional)',
+                      },
+                      admin: {
+                        placeholder: '00m, 100%, 15min...',
+                        description: {
+                          es: 'Dato cuantitativo destacado (ej. 00m, Pureza vegetal 100%)',
+                          en: 'Highlighted stat (e.g. 00m, 100%)',
+                        },
+                        width: '50%',
+                      },
+                    },
+                  ],
+                },
+                {
+                  name: 'customIcon',
+                  type: 'text',
+                  label: {
+                    es: 'ID de icono personalizado (Iconify)',
+                    en: 'Custom icon ID (Iconify)',
+                  },
+                  admin: {
+                    condition: (_, siblingData) => siblingData?.icon === 'custom',
+                    placeholder: 'ej. ph:barbell o lucide:scissors',
+                    description: {
+                      es: 'Escribe cualquier identificador de https://icon-sets.iconify.design',
+                      en: 'Type any identifier from https://icon-sets.iconify.design',
+                    },
+                  },
                 },
               ],
             },
@@ -682,6 +754,198 @@ export const LandingPage: GlobalConfig = {
                     es: 'Respuesta',
                     en: 'Answer',
                   },
+                },
+              ],
+            },
+          ],
+        },
+        // ==========================================
+        // 8. Business & Contact Info (Working hours, Location, Social media)
+        // ==========================================
+        {
+          name: 'businessInfo',
+          label: {
+            es: 'Información del Local & Contacto',
+            en: 'Business & Contact Info',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'logo',
+                  type: 'relationship',
+                  relationTo: 'media',
+                  label: {
+                    es: 'Logotipo principal del establecimiento',
+                    en: 'Main business logo',
+                  },
+                  admin: {
+                    width: '35%',
+                    description: {
+                      es: 'Imagen del logo para la cabecera (Navbar) y el pie de página (Footer)',
+                      en: 'Logo image displayed in Navbar and Footer',
+                    },
+                  },
+                },
+                {
+                  name: 'brandName',
+                  type: 'text',
+                  defaultValue: 'Barbershop',
+                  label: {
+                    es: 'Nombre del establecimiento',
+                    en: 'Business name',
+                  },
+                  admin: { width: '35%' },
+                },
+                {
+                  name: 'showBrandNameInNav',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: {
+                    es: 'Mostrar nombre en navegación',
+                    en: 'Show brand name in navigation',
+                  },
+                  admin: {
+                    width: '30%',
+                    description: {
+                      es: 'Desmarca esta opción si tu logo ya incluye el nombre de la barbería',
+                      en: 'Uncheck if your logo already contains the shop name',
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              name: 'tagline',
+              type: 'text',
+              defaultValue: 'Santuario de corte y afeitado tradicional. Precisión arquitectónica y cosmética artesanal para el caballero contemporáneo.',
+              label: {
+                es: 'Lema / Descripción corta',
+                en: 'Tagline / Short description',
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'address',
+                  type: 'text',
+                  defaultValue: 'Av. Libertador 4820, Suite 3B',
+                  label: {
+                    es: 'Dirección física',
+                    en: 'Physical address',
+                  },
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'googleMapsUrl',
+                  type: 'text',
+                  defaultValue: 'https://maps.google.com',
+                  label: {
+                    es: 'Enlace a Google Maps',
+                    en: 'Google Maps URL',
+                  },
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'phone',
+                  type: 'text',
+                  defaultValue: '+54 (11) 4892-9100',
+                  label: {
+                    es: 'Teléfono',
+                    en: 'Phone number',
+                  },
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'whatsapp',
+                  type: 'text',
+                  defaultValue: '+54 9 11 4892-9100',
+                  label: {
+                    es: 'WhatsApp',
+                    en: 'WhatsApp number',
+                  },
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'email',
+                  type: 'email',
+                  defaultValue: 'concierge@atelierbarbershop.com',
+                  label: {
+                    es: 'Correo electrónico',
+                    en: 'Email address',
+                  },
+                  admin: { width: '34%' },
+                },
+              ],
+            },
+            {
+              name: 'schedules',
+              type: 'array',
+              label: {
+                es: 'Horarios de atención',
+                en: 'Opening hours',
+              },
+              labels: {
+                singular: { es: 'Horario', en: 'Schedule' },
+                plural: { es: 'Horarios', en: 'Schedules' },
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'days',
+                      type: 'text',
+                      required: true,
+                      label: {
+                        es: 'Días (ej. Lunes – Viernes, Sábados)',
+                        en: 'Days (e.g. Monday – Friday)',
+                      },
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'hours',
+                      type: 'text',
+                      required: true,
+                      label: {
+                        es: 'Horario (ej. 10:00 — 20:00 o Cerrado)',
+                        en: 'Hours (e.g. 10:00 — 20:00 or Closed)',
+                      },
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'instagram',
+                  type: 'text',
+                  defaultValue: '@atelier.barbershop',
+                  label: {
+                    es: 'Cuenta de Instagram (Handle)',
+                    en: 'Instagram handle',
+                  },
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'instagramUrl',
+                  type: 'text',
+                  defaultValue: 'https://instagram.com',
+                  label: {
+                    es: 'URL de Instagram',
+                    en: 'Instagram URL',
+                  },
+                  admin: { width: '50%' },
                 },
               ],
             },

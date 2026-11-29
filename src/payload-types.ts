@@ -813,6 +813,10 @@ export interface LandingPage {
     secondaryCtaUrl?: string | null;
     backgroundImage?: (number | null) | Media;
     mobileImage?: (number | null) | Media;
+    /**
+     * Circular logo or seal displayed above the main headline
+     */
+    emblemImage?: (number | null) | Media;
   };
   trustStrip?: {
     enabled?: boolean | null;
@@ -835,6 +839,18 @@ export interface LandingPage {
           description: string;
           tag?: string | null;
           image?: (number | null) | Media;
+          /**
+           * Explore and visually select the icon with the search bar.
+           */
+          icon?: string | null;
+          /**
+           * Highlighted stat (e.g. 00m, 100%)
+           */
+          metric?: string | null;
+          /**
+           * Type any identifier from https://icon-sets.iconify.design
+           */
+          customIcon?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -888,6 +904,32 @@ export interface LandingPage {
         }[]
       | null;
   };
+  businessInfo?: {
+    /**
+     * Logo image displayed in Navbar and Footer
+     */
+    logo?: (number | null) | Media;
+    brandName?: string | null;
+    /**
+     * Uncheck if your logo already contains the shop name
+     */
+    showBrandNameInNav?: boolean | null;
+    tagline?: string | null;
+    address?: string | null;
+    googleMapsUrl?: string | null;
+    phone?: string | null;
+    whatsapp?: string | null;
+    email?: string | null;
+    schedules?:
+      | {
+          days: string;
+          hours: string;
+          id?: string | null;
+        }[]
+      | null;
+    instagram?: string | null;
+    instagramUrl?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -909,6 +951,7 @@ export interface LandingPageSelect<T extends boolean = true> {
         secondaryCtaUrl?: T;
         backgroundImage?: T;
         mobileImage?: T;
+        emblemImage?: T;
       };
   trustStrip?:
     | T
@@ -936,6 +979,9 @@ export interface LandingPageSelect<T extends boolean = true> {
               description?: T;
               tag?: T;
               image?: T;
+              icon?: T;
+              metric?: T;
+              customIcon?: T;
               id?: T;
             };
       };
@@ -992,6 +1038,28 @@ export interface LandingPageSelect<T extends boolean = true> {
               answer?: T;
               id?: T;
             };
+      };
+  businessInfo?:
+    | T
+    | {
+        logo?: T;
+        brandName?: T;
+        showBrandNameInNav?: T;
+        tagline?: T;
+        address?: T;
+        googleMapsUrl?: T;
+        phone?: T;
+        whatsapp?: T;
+        email?: T;
+        schedules?:
+          | T
+          | {
+              days?: T;
+              hours?: T;
+              id?: T;
+            };
+        instagram?: T;
+        instagramUrl?: T;
       };
   updatedAt?: T;
   createdAt?: T;
