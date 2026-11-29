@@ -1,9 +1,9 @@
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { NextRequest, NextResponse } from 'next/server'
-import { calculateAvailableSlots } from '@/lib/availability'
+import { calculateAvailableSlots, DEFAULT_BUSINESS_TIMEZONE } from '@/lib/availability'
 
-const BUSINESS_TIMEZONE = process.env.NEXT_PUBLIC_BUSINESS_TIMEZONE || 'UTC'
+const BUSINESS_TIMEZONE = process.env.NEXT_PUBLIC_BUSINESS_TIMEZONE || DEFAULT_BUSINESS_TIMEZONE
 
 export async function GET(req: NextRequest) {
   try {

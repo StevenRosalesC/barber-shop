@@ -1,3 +1,5 @@
+export const DEFAULT_BUSINESS_TIMEZONE = 'America/Guayaquil'
+
 export type DayOfWeek = 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'
 
 export interface WorkingHourRule {
@@ -55,6 +57,46 @@ export function getZonedTimeParts(date: Date, timeZone: string): { hour: number;
   const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0)
 
   return { hour: hour === 24 ? 0 : hour, minute }
+}
+
+/**
+ * Converts a "YYYY-MM-DD" date and "HH:MM" time in a given IANA timezone into a UTC Date object.
+ */
+export function zonedTimeToUtc(dateStr: string, timeStr: string, timeZone: string = 'UTC'): Date {
+  const [year, month, day] = dateStr.split('-').map(Number)
+  const [hour, minute] = timeStr.split(':').map(Number)
+
+  const utcGuess = new Date(Date.UTC(year, month - 1, day, hour, minute, 0, 0))
+
+  if (timeZone === 'UTC') {
+    return utcGuess
+  }
+
+  const formatter = new Intl.DateTimeFormat('en-US', {
+    timeZone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    second: 'numeric',
+    hour12: false,
+  })
+
+  const parts = formatter.formatToParts(utcGuess)
+  const getPart = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0)
+
+  const zonedYear = getPart('year')
+  const zonedMonth = getPart('month')
+  const zonedDay = getPart('day')
+  let zonedHour = getPart('hour')
+  if (zonedHour === 24) zonedHour = 0
+  const zonedMinute = getPart('minute')
+
+  const zonedTimeAsUtc = Date.UTC(zonedYear, zonedMonth - 1, zonedDay, zonedHour, zonedMinute, 0, 0)
+  const offset = zonedTimeAsUtc - utcGuess.getTime()
+
+  return new Date(utcGuess.getTime() - offset)
 }
 
 /**

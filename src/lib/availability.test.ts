@@ -4,6 +4,7 @@ import {
   timeStringToMinutes,
   minutesToTimeString,
   getDayOfWeekFromDateString,
+  zonedTimeToUtc,
   WorkingHourRule,
 } from './availability'
 
@@ -90,5 +91,43 @@ describe('availability calculations', () => {
     // 11:00 (11:00-11:30) -> Free
     // 11:30 (11:30-12:00) -> Free
     expect(slots).toEqual(['09:00', '09:30', '11:00', '11:30'])
+  })
+
+  it('correctly converts zoned local time to UTC timestamp', () => {
+    // Guayaquil is UTC-5
+    const gq = zonedTimeToUtc('2026-12-01', '10:15', 'America/Guayaquil')
+    expect(gq.toISOString()).toBe('2026-12-01T15:15:00.000Z')
+
+    // In UTC, remains unchanged
+    const utc = zonedTimeToUtc('2026-12-01', '10:15', 'UTC')
+    expect(utc.toISOString()).toBe('2026-12-01T10:15:00.000Z')
+  })
+
+  it('filters appointments correctly when using America/Guayaquil timezone', () => {
+    // Appointment at 10:15 Guayaquil time (15:15 UTC)
+    const existingAppointments = [
+      {
+        startTime: '2026-12-01T15:15:00.000Z',
+        endTime: '2026-12-01T15:45:00.000Z',
+      },
+    ]
+
+    const slots = calculateAvailableSlots({
+      date: '2026-12-01', // Tuesday
+      serviceDuration: 30,
+      timeZone: 'America/Guayaquil',
+      workingHours: [
+        { day: 'tuesday', enabled: true, start: '10:00', end: '11:00' },
+      ],
+      daysOffDates: [],
+      existingAppointments,
+      slotInterval: 15,
+    })
+
+    // 10:00 (10:00-10:30) overlaps with 10:15-10:45!
+    // 10:15 (10:15-10:45) overlaps with 10:15-10:45!
+    // 10:30 (10:30-11:00) overlaps with 10:15-10:45!
+    // Therefore no 30m slots fit into 10:00-11:00 without overlapping 10:15-10:45
+    expect(slots).toEqual([])
   })
 })
