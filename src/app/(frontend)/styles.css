@@ -61,6 +61,22 @@
     touch-action: manipulation;
   }
 
+  /* Ensure interactive controls have cursor pointer and disabled have cursor not-allowed */
+  button,
+  [role="button"],
+  input[type="submit"],
+  input[type="button"],
+  select {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [role="button"][aria-disabled="true"],
+  input:disabled,
+  select:disabled {
+    cursor: not-allowed;
+  }
+
   /* Prevent long-press selection on interactive controls */
   button,
   [role="button"],

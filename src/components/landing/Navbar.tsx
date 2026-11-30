@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { motion, AnimatePresence } from 'motion/react'
 import {
   ScissorsIcon as Scissors,
   ListIcon as List,
@@ -15,6 +17,8 @@ export function Navbar({
   logo,
   showBrandName = true,
 }: NavbarProps) {
+  const pathname = usePathname()
+  const isBookingPage = pathname === '/booking'
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
@@ -34,11 +38,11 @@ export function Navbar({
   }, [])
 
   const navLinks: NavLink[] = [
-    { label: 'Servicios', href: '#servicios' },
-    { label: 'Experiencia', href: '#experiencia' },
-    { label: 'Lookbook', href: '#lookbook' },
-    { label: 'Opiniones', href: '#testimonios' },
-    { label: 'Preguntas', href: '#faq' },
+    { label: 'Servicios', href: '/#servicios' },
+    { label: 'Experiencia', href: '/#experiencia' },
+    { label: 'Lookbook', href: '/#lookbook' },
+    { label: 'Opiniones', href: '/#testimonios' },
+    { label: 'Preguntas', href: '/#faq' },
   ]
 
   return (
@@ -85,16 +89,25 @@ export function Navbar({
 
         {/* Action button */}
         <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-          <Link
-            href="/booking"
-            className="bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-semibold transition-colors duration-150 rounded-sm active:scale-95"
-          >
-            Reservar
-          </Link>
+          {isBookingPage ? (
+            <Link
+              href="/"
+              className="bg-atelier-surface-high hover:bg-atelier-surface-highest text-stone-200 px-3.5 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-medium transition-colors duration-150 rounded-sm border border-atelier-border cursor-pointer active:scale-95"
+            >
+              Volver al inicio
+            </Link>
+          ) : (
+            <Link
+              href="/booking"
+              className="bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 px-3.5 sm:px-6 py-2 sm:py-2.5 text-[11px] sm:text-xs font-semibold transition-colors duration-150 rounded-sm cursor-pointer active:scale-95"
+            >
+              Reservar
+            </Link>
+          )}
           <a
             href="/admin"
             title="Panel de administración"
-            className="hidden sm:flex w-8 h-8 rounded-full bg-atelier-surface-high items-center justify-center text-stone-300 hover:text-atelier-gold transition-colors"
+            className="hidden sm:flex w-8 h-8 rounded-full bg-atelier-surface-high items-center justify-center text-stone-300 hover:text-atelier-gold transition-colors cursor-pointer"
           >
             <User size={18} weight="bold" />
           </a>
@@ -103,7 +116,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-atelier-text hover:text-atelier-gold transition-colors active:scale-90"
+            className="lg:hidden p-2 text-atelier-text hover:text-atelier-gold transition-colors cursor-pointer active:scale-90"
             aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
           >
             {mobileMenuOpen ? <X size={22} /> : <List size={22} />}
@@ -112,40 +125,58 @@ export function Navbar({
       </div>
 
       {/* Mobile dropdown */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-atelier-surface-lowest/98 backdrop-blur-xl border-b border-atelier-border/80 px-6 py-6 space-y-4 shadow-2xl animate-in fade-in slide-in-from-top-2 duration-150">
-          <nav className="flex flex-col gap-3.5">
-            {navLinks.map((link) => (
-              <a
-                key={link.label}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-sm font-medium text-stone-300 hover:text-atelier-gold transition-colors py-1"
-              >
-                {link.label}
-              </a>
-            ))}
-            <Link
-              href="/booking"
-              onClick={() => setMobileMenuOpen(false)}
-              className="inline-block text-center mt-2 bg-atelier-gold text-stone-950 font-semibold text-xs py-3.5 transition-colors rounded-sm active:scale-[0.98]"
-            >
-              Reservar turno
-            </Link>
-            <div className="pt-3 mt-1 border-t border-atelier-border/40 flex items-center justify-between">
-              <span className="text-xs text-atelier-secondary/80 font-light">Acceso para barberos y staff</span>
-              <a
-                href="/admin"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-xs text-atelier-gold hover:underline flex items-center gap-1.5 font-medium py-1"
-              >
-                <User size={14} />
-                <span>Panel Admin</span>
-              </a>
-            </div>
-          </nav>
-        </div>
-      )}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, height: 0 }}
+            animate={{ opacity: 1, y: 0, height: 'auto' }}
+            exit={{ opacity: 0, y: -8, height: 0 }}
+            transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="lg:hidden bg-atelier-surface-lowest/98 backdrop-blur-xl border-b border-atelier-border/80 px-6 py-6 space-y-4 shadow-2xl overflow-hidden"
+          >
+            <nav className="flex flex-col gap-3.5">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-sm font-medium text-stone-300 hover:text-atelier-gold transition-colors py-1 cursor-pointer"
+                >
+                  {link.label}
+                </a>
+              ))}
+              {isBookingPage ? (
+                <Link
+                  href="/"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-block text-center mt-2 bg-atelier-surface-high hover:bg-atelier-surface-highest text-stone-200 font-medium text-xs py-3.5 transition-colors rounded-sm border border-atelier-border cursor-pointer active:scale-[0.98]"
+                >
+                  Volver al inicio
+                </Link>
+              ) : (
+                <Link
+                  href="/booking"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="inline-block text-center mt-2 bg-atelier-gold text-stone-950 font-semibold text-xs py-3.5 transition-colors rounded-sm cursor-pointer active:scale-[0.98]"
+                >
+                  Reservar turno
+                </Link>
+              )}
+              <div className="pt-3 mt-1 border-t border-atelier-border/40 flex items-center justify-between">
+                <span className="text-xs text-atelier-secondary/80 font-light">Acceso para barberos y staff</span>
+                <a
+                  href="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="text-xs text-atelier-gold hover:underline flex items-center gap-1.5 font-medium py-1 cursor-pointer"
+                >
+                  <User size={14} />
+                  <span>Panel Admin</span>
+                </a>
+              </div>
+            </nav>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </header>
   )
 }

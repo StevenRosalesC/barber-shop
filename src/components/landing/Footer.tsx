@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ScissorsIcon as Scissors } from '@phosphor-icons/react/dist/ssr'
 import type { FooterProps } from '@/types/landing'
 
-export function Footer({ businessInfo }: FooterProps) {
+export function Footer({ businessInfo, isBookingPage = false }: FooterProps) {
   const brand = businessInfo?.brandName || 'Barbershop'
   const tagline =
     businessInfo?.tagline ||
@@ -100,12 +100,23 @@ export function Footer({ businessInfo }: FooterProps) {
               Atención exclusiva por cita previa. Recomendamos reservar con 24 a 48 hs de antelación.
             </p>
             <div className="pt-1">
-              <Link
-                href="/booking"
-                className="inline-block bg-atelier-surface-low hover:bg-atelier-gold hover:text-stone-950 text-atelier-text text-xs font-medium px-4 py-2 transition-colors rounded-sm"
-              >
-                Agenda tu sesión
-              </Link>
+              {isBookingPage ? (
+                phone && (
+                  <a
+                    href={`tel:${phone}`}
+                    className="inline-block bg-atelier-surface-low hover:bg-atelier-gold hover:text-stone-950 text-atelier-text text-xs font-medium px-4 py-2 transition-colors rounded-sm cursor-pointer"
+                  >
+                    Llamar a recepción
+                  </a>
+                )
+              ) : (
+                <Link
+                  href="/booking"
+                  className="inline-block bg-atelier-surface-low hover:bg-atelier-gold hover:text-stone-950 text-atelier-text text-xs font-medium px-4 py-2 transition-colors rounded-sm cursor-pointer"
+                >
+                  Agenda tu sesión
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -114,15 +125,15 @@ export function Footer({ businessInfo }: FooterProps) {
         <div className="pt-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] bg-atelier-bg -mx-6 -mb-16 p-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs font-light text-atelier-secondary/60">
           <p>© {new Date().getFullYear()} {brand} Apothecary. Todos los derechos reservados.</p>
           <div className="flex items-center gap-6 flex-wrap justify-center">
-            <a href="#faq" className="hover:text-atelier-gold transition-colors">
+            <a href="/#faq" className="hover:text-atelier-gold transition-colors cursor-pointer">
               Políticas de cancelación
             </a>
             <span>·</span>
-            <a href="#faq" className="hover:text-atelier-gold transition-colors">
+            <a href="/#faq" className="hover:text-atelier-gold transition-colors cursor-pointer">
               Privacidad
             </a>
             <span>·</span>
-            <Link href="/admin" className="hover:text-atelier-gold transition-colors">
+            <Link href="/admin" className="hover:text-atelier-gold transition-colors cursor-pointer">
               Administración
             </Link>
           </div>

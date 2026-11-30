@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo, useTransition } from 'react'
 import Link from 'next/link'
+import { motion, AnimatePresence } from 'motion/react'
 import {
   ScissorsIcon as Scissors,
   ClockIcon as Clock,
@@ -260,16 +261,21 @@ export function BookingWizard({
           <button
             type="button"
             onClick={() => setCurrentStep('service')}
-            className="flex items-center gap-2 sm:gap-3 text-left group active:scale-95 transition-transform"
+            className="flex items-center gap-2 sm:gap-3 text-left group active:scale-95 transition-transform cursor-pointer"
           >
-            <div
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-sm flex items-center justify-center text-xs font-semibold transition-colors ${
-                currentStep === 'service'
-                  ? 'bg-atelier-gold text-stone-950 font-bold'
-                  : 'bg-atelier-surface-high text-atelier-gold'
-              }`}
-            >
-              1
+            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-sm flex items-center justify-center text-xs font-semibold overflow-hidden">
+              {currentStep === 'service' ? (
+                <motion.div
+                  layoutId="stepper-active"
+                  className="absolute inset-0 bg-atelier-gold rounded-sm"
+                  transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+                />
+              ) : (
+                <div className="absolute inset-0 bg-atelier-surface-high rounded-sm" />
+              )}
+              <span className={`relative z-10 ${currentStep === 'service' ? 'text-stone-950 font-bold' : 'text-atelier-gold'}`}>
+                1
+              </span>
             </div>
             <div className="hidden sm:block">
               <span className="text-xs uppercase tracking-wider text-atelier-secondary/70 block font-light">
@@ -292,18 +298,29 @@ export function BookingWizard({
             type="button"
             onClick={() => selectedService && setCurrentStep('datetime')}
             disabled={!selectedService}
-            className="flex items-center gap-2 sm:gap-3 text-left group disabled:opacity-40 active:scale-95 transition-transform"
+            className="flex items-center gap-2 sm:gap-3 text-left group disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-transform"
           >
-            <div
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-sm flex items-center justify-center text-xs font-semibold transition-colors ${
-                currentStep === 'datetime'
-                  ? 'bg-atelier-gold text-stone-950 font-bold'
-                  : selectedTime
-                  ? 'bg-atelier-surface-high text-atelier-gold'
-                  : 'bg-atelier-surface-high text-atelier-secondary'
-              }`}
-            >
-              2
+            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-sm flex items-center justify-center text-xs font-semibold overflow-hidden">
+              {currentStep === 'datetime' ? (
+                <motion.div
+                  layoutId="stepper-active"
+                  className="absolute inset-0 bg-atelier-gold rounded-sm"
+                  transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+                />
+              ) : (
+                <div className="absolute inset-0 bg-atelier-surface-high rounded-sm" />
+              )}
+              <span
+                className={`relative z-10 ${
+                  currentStep === 'datetime'
+                    ? 'text-stone-950 font-bold'
+                    : selectedTime
+                    ? 'text-atelier-gold'
+                    : 'text-atelier-secondary'
+                }`}
+              >
+                2
+              </span>
             </div>
             <div className="hidden sm:block">
               <span className="text-xs uppercase tracking-wider text-atelier-secondary/70 block font-light">
@@ -326,16 +343,25 @@ export function BookingWizard({
             type="button"
             onClick={() => selectedTime && setCurrentStep('details')}
             disabled={!selectedTime}
-            className="flex items-center gap-2 sm:gap-3 text-left group disabled:opacity-40 active:scale-95 transition-transform"
+            className="flex items-center gap-2 sm:gap-3 text-left group disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer active:scale-95 transition-transform"
           >
-            <div
-              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-sm flex items-center justify-center text-xs font-semibold transition-colors ${
-                currentStep === 'details'
-                  ? 'bg-atelier-gold text-stone-950 font-bold'
-                  : 'bg-atelier-surface-high text-atelier-secondary'
-              }`}
-            >
-              3
+            <div className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-sm flex items-center justify-center text-xs font-semibold overflow-hidden">
+              {currentStep === 'details' ? (
+                <motion.div
+                  layoutId="stepper-active"
+                  className="absolute inset-0 bg-atelier-gold rounded-sm"
+                  transition={{ type: 'spring', stiffness: 350, damping: 28 }}
+                />
+              ) : (
+                <div className="absolute inset-0 bg-atelier-surface-high rounded-sm" />
+              )}
+              <span
+                className={`relative z-10 ${
+                  currentStep === 'details' ? 'text-stone-950 font-bold' : 'text-atelier-secondary'
+                }`}
+              >
+                3
+              </span>
             </div>
             <div className="hidden sm:block">
               <span className="text-xs uppercase tracking-wider text-atelier-secondary/70 block font-light">
@@ -353,11 +379,20 @@ export function BookingWizard({
         </div>
       )}
 
-      {/* ============================================================ */}
-      {/* STEP 1: SELECT SERVICE & BARBER                              */}
-      {/* ============================================================ */}
+      {/* Steps Transition Container */}
+      <AnimatePresence mode="wait">
+        {/* ============================================================ */}
+        {/* STEP 1: SELECT SERVICE & BARBER                              */}
+        {/* ============================================================ */}
       {currentStep === 'service' && (
-        <div className="space-y-8 animate-in fade-in duration-300">
+        <motion.div
+          key="step-service"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="space-y-8"
+        >
           <div>
             <h2 className="text-2xl sm:text-3xl font-light uppercase text-atelier-text tracking-tight">
               1. Selecciona tu Servicio
@@ -432,7 +467,7 @@ export function BookingWizard({
                 <button
                   type="button"
                   onClick={() => setSelectedBarberId('any')}
-                  className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center justify-between active:scale-[0.99] ${
+                  className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center justify-between cursor-pointer active:scale-[0.99] ${
                     selectedBarberId === 'any'
                       ? 'border-atelier-gold bg-atelier-surface-high text-atelier-gold font-medium'
                       : 'border-atelier-border bg-atelier-surface-lowest text-atelier-text hover:border-atelier-gold/40'
@@ -446,7 +481,7 @@ export function BookingWizard({
                     key={barber.id}
                     type="button"
                     onClick={() => setSelectedBarberId(String(barber.id))}
-                    className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center justify-between active:scale-[0.99] ${
+                    className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center justify-between cursor-pointer active:scale-[0.99] ${
                       selectedBarberId === String(barber.id)
                         ? 'border-atelier-gold bg-atelier-surface-high text-atelier-gold font-medium'
                         : 'border-atelier-border bg-atelier-surface-lowest text-atelier-text hover:border-atelier-gold/40'
@@ -464,37 +499,34 @@ export function BookingWizard({
             <button
               type="button"
               onClick={() => setCurrentStep('datetime')}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-semibold text-xs tracking-wider uppercase transition-colors rounded-sm active:scale-[0.98]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-semibold text-xs tracking-wider uppercase transition-colors rounded-sm cursor-pointer active:scale-[0.98]"
             >
               <span>Elegir fecha y horario</span>
               <ArrowRight size={16} weight="bold" />
             </button>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* ============================================================ */}
       {/* STEP 2: SELECT DATE & TIME (CALENDAR + TIME SLOTS)          */}
       {/* ============================================================ */}
       {currentStep === 'datetime' && (
-        <div className="space-y-8 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-light uppercase text-atelier-text tracking-tight">
-                2. Fecha y Horario
-              </h2>
-              <p className="text-sm text-atelier-secondary font-light mt-1">
-                Servicio: <span className="text-atelier-gold font-medium">{selectedService.name}</span> ({selectedService.duration} min)
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setCurrentStep('service')}
-              className="text-xs text-atelier-secondary hover:text-atelier-gold transition-colors flex items-center gap-1.5"
-            >
-              <ArrowLeft size={14} />
-              <span>Cambiar servicio</span>
-            </button>
+        <motion.div
+          key="step-datetime"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          className="space-y-8"
+        >
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-light uppercase text-atelier-text tracking-tight">
+              2. Fecha y Horario
+            </h2>
+            <p className="text-sm text-atelier-secondary font-light mt-1">
+              Servicio: <span className="text-atelier-gold font-medium">{selectedService.name}</span> ({selectedService.duration} min) — ${selectedService.price} USD
+            </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
@@ -508,7 +540,8 @@ export function BookingWizard({
                   <button
                     type="button"
                     onClick={handlePrevMonth}
-                    className="p-2 text-atelier-secondary hover:text-atelier-gold hover:bg-atelier-surface-high rounded-sm transition-colors active:scale-90"
+                    disabled={calendarYear === new Date().getFullYear() && calendarMonth <= new Date().getMonth()}
+                    className="p-2 text-atelier-secondary hover:text-atelier-gold hover:bg-atelier-surface-high rounded-sm transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed active:scale-90"
                     aria-label="Mes anterior"
                   >
                     <ArrowLeft size={16} />
@@ -516,7 +549,7 @@ export function BookingWizard({
                   <button
                     type="button"
                     onClick={handleNextMonth}
-                    className="p-2 text-atelier-secondary hover:text-atelier-gold hover:bg-atelier-surface-high rounded-sm transition-colors active:scale-90"
+                    className="p-2 text-atelier-secondary hover:text-atelier-gold hover:bg-atelier-surface-high rounded-sm transition-colors cursor-pointer active:scale-90"
                     aria-label="Mes siguiente"
                   >
                     <ArrowRight size={16} />
@@ -565,10 +598,10 @@ export function BookingWizard({
                       }}
                       className={`h-10 sm:h-9 rounded-sm text-xs transition-colors flex items-center justify-center font-medium active:scale-90 ${
                         isSelected
-                          ? 'bg-atelier-gold text-stone-950 font-bold shadow-md'
+                          ? 'bg-atelier-gold text-stone-950 font-bold shadow-md cursor-pointer'
                           : isPast || isSunday
                           ? 'text-atelier-secondary/30 cursor-not-allowed'
-                          : 'text-atelier-text hover:bg-atelier-surface-high hover:text-atelier-gold'
+                          : 'text-atelier-text hover:bg-atelier-surface-high hover:text-atelier-gold cursor-pointer'
                       }`}
                     >
                       {dayNum}
@@ -615,7 +648,7 @@ export function BookingWizard({
                           key={slot}
                           type="button"
                           onClick={() => setSelectedTime(slot)}
-                          className={`p-2.5 sm:p-3 text-center text-xs rounded-sm border font-medium transition-all active:scale-95 ${
+                          className={`p-2.5 sm:p-3 text-center text-xs rounded-sm border font-medium transition-all cursor-pointer active:scale-95 ${
                             isSlotSelected
                               ? 'bg-atelier-gold border-atelier-gold text-stone-950 font-bold shadow-md'
                               : 'bg-atelier-surface-lowest border-atelier-border text-atelier-text hover:border-atelier-gold/60 hover:text-atelier-gold'
@@ -639,7 +672,7 @@ export function BookingWizard({
                 <button
                   type="button"
                   onClick={() => setCurrentStep('service')}
-                  className="w-full sm:w-auto text-xs text-atelier-secondary hover:text-atelier-text transition-colors py-2.5 sm:py-0 text-center"
+                  className="w-full sm:w-auto text-xs text-atelier-secondary hover:text-atelier-text transition-colors py-2.5 sm:py-0 text-center cursor-pointer"
                 >
                   ← Cambiar servicio
                 </button>
@@ -647,7 +680,7 @@ export function BookingWizard({
                   type="button"
                   disabled={!selectedTime}
                   onClick={() => setCurrentStep('details')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-semibold text-xs tracking-wider uppercase transition-colors rounded-sm disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-semibold text-xs tracking-wider uppercase transition-colors rounded-sm cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   <span>Continuar a tus datos</span>
                   <ArrowRight size={16} weight="bold" />
@@ -655,31 +688,29 @@ export function BookingWizard({
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
       )}
 
       {/* ============================================================ */}
       {/* STEP 3: CLIENT DETAILS & CONFIRMATION FORM                   */}
       {/* ============================================================ */}
       {currentStep === 'details' && (
-        <form onSubmit={handleConfirmBooking} className="space-y-8 animate-in fade-in duration-300">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-light uppercase text-atelier-text tracking-tight">
-                3. Tus Datos de Reserva
-              </h2>
-              <p className="text-sm text-atelier-secondary font-light mt-1">
-                Enviaremos los detalles de confirmación a tu correo y WhatsApp.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setCurrentStep('datetime')}
-              className="text-xs text-atelier-secondary hover:text-atelier-gold transition-colors flex items-center gap-1.5"
-            >
-              <ArrowLeft size={14} />
-              <span>Cambiar fecha u hora</span>
-            </button>
+        <motion.form
+          key="step-details"
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+          onSubmit={handleConfirmBooking}
+          className="space-y-8"
+        >
+          <div>
+            <h2 className="text-2xl sm:text-3xl font-light uppercase text-atelier-text tracking-tight">
+              3. Tus Datos de Reserva
+            </h2>
+            <p className="text-sm text-atelier-secondary font-light mt-1">
+              Enviaremos los detalles de confirmación a tu correo y WhatsApp.
+            </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
@@ -753,22 +784,23 @@ export function BookingWizard({
                   onChange={(e) => setClientNotes(e.target.value)}
                   enterKeyHint="done"
                   placeholder="Indica cualquier preferencia de corte o indicación..."
-                  className="w-full bg-atelier-surface-lowest border border-atelier-border p-3 text-base sm:text-sm text-atelier-text focus:outline-none focus:border-atelier-gold rounded-sm transition-colors resize-none"
+                  className="w-full bg-atelier-surface-lowest border border-atelier-border p-3 text-base sm:text-sm text-atelier-text focus:outline-none focus:border-atelier-gold rounded-sm transition-colors resize-none disabled:opacity-50 disabled:cursor-not-allowed"
                 />
               </div>
 
               <div className="pt-4 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
                 <button
                   type="button"
+                  disabled={submitting}
                   onClick={() => setCurrentStep('datetime')}
-                  className="w-full sm:w-auto text-xs text-atelier-secondary hover:text-atelier-text transition-colors py-2 text-center"
+                  className="w-full sm:w-auto text-xs text-atelier-secondary hover:text-atelier-text transition-colors py-2 text-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   ← Cambiar fecha u hora
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-bold text-xs tracking-wider uppercase transition-colors rounded-sm disabled:opacity-50 active:scale-[0.98]"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-bold text-xs tracking-wider uppercase transition-colors rounded-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {submitting ? (
                     <>
@@ -834,17 +866,28 @@ export function BookingWizard({
               </div>
             </div>
           </div>
-        </form>
+        </motion.form>
       )}
 
       {/* ============================================================ */}
       {/* STEP 4: CONFIRMATION SUCCESS SCREEN                          */}
       {/* ============================================================ */}
       {currentStep === 'confirm' && confirmedAppointment && (
-        <div className="bg-atelier-surface-low p-6 sm:p-12 rounded-sm border border-atelier-border text-center space-y-6 sm:space-y-8 animate-in fade-in duration-300 max-w-2xl mx-auto">
-          <div className="w-14 h-14 sm:w-16 sm:h-16 bg-atelier-gold text-stone-950 rounded-full flex items-center justify-center mx-auto shadow-xl shadow-atelier-gold/10">
+        <motion.div
+          key="step-confirm"
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ type: 'spring', duration: 0.45, bounce: 0.15 }}
+          className="bg-atelier-surface-low p-6 sm:p-12 rounded-sm border border-atelier-border text-center space-y-6 sm:space-y-8 max-w-2xl mx-auto"
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', delay: 0.12, duration: 0.4, bounce: 0.35 }}
+            className="w-14 h-14 sm:w-16 sm:h-16 bg-atelier-gold text-stone-950 rounded-full flex items-center justify-center mx-auto shadow-xl shadow-atelier-gold/10"
+          >
             <CheckCircle size={32} weight="bold" />
-          </div>
+          </motion.div>
 
           <div className="space-y-2">
             <span className="text-xs font-semibold uppercase tracking-widest text-atelier-gold block">
@@ -892,20 +935,21 @@ export function BookingWizard({
               href={googleCalendarUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 text-xs font-semibold uppercase tracking-wider rounded-sm transition-colors active:scale-[0.98]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 text-xs font-semibold uppercase tracking-wider rounded-sm transition-colors cursor-pointer active:scale-[0.98]"
             >
               <CalendarBlank size={16} weight="bold" />
               <span>Añadir a Google Calendar</span>
             </a>
             <Link
               href="/"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 bg-atelier-surface-high hover:bg-atelier-surface-highest text-atelier-text text-xs font-medium uppercase tracking-wider rounded-sm transition-colors border border-atelier-border active:scale-[0.98]"
+              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 bg-atelier-surface-high hover:bg-atelier-surface-highest text-atelier-text text-xs font-medium uppercase tracking-wider rounded-sm transition-colors border border-atelier-border cursor-pointer active:scale-[0.98]"
             >
               <span>Volver a la página principal</span>
             </Link>
           </div>
-        </div>
+        </motion.div>
       )}
+      </AnimatePresence>
     </div>
   )
 }
