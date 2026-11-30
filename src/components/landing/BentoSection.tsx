@@ -1,4 +1,7 @@
+'use client'
+
 import React from 'react'
+import { motion } from 'motion/react'
 import {
   SparkleIcon as Sparkle,
   CoffeeIcon as Coffee,
@@ -219,8 +222,12 @@ export function BentoSection({
 
             if (hasImage) {
               return (
-                <div
+                <motion.div
                   key={item.id || idx}
+                  initial={{ opacity: 0, y: 16 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.23, 1, 0.32, 1] }}
                   className={`${
                     isWide ? 'md:col-span-2' : 'md:col-span-1'
                   } relative group overflow-hidden bg-atelier-surface-low p-8 sm:p-10 flex flex-col justify-between min-h-[360px] rounded-sm`}
@@ -251,13 +258,17 @@ export function BentoSection({
                       {item.description}
                     </p>
                   </div>
-                </div>
+                </motion.div>
               )
             }
 
             return (
-              <div
+              <motion.div
                 key={item.id || idx}
+                initial={{ opacity: 0, y: 16 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.23, 1, 0.32, 1] }}
                 className={`${
                   isWide ? 'md:col-span-2' : 'md:col-span-1'
                 } bg-atelier-surface-low p-8 flex flex-col justify-between rounded-sm`}
@@ -290,7 +301,7 @@ export function BentoSection({
                     {item.description}
                   </p>
                 </div>
-              </div>
+              </motion.div>
             )
           })}
         </div>

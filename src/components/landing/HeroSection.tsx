@@ -1,4 +1,7 @@
+'use client'
+
 import React from 'react'
+import { motion } from 'motion/react'
 import type { HeroSectionProps } from '@/types/landing'
 
 const DEFAULT_HERO_BG =
@@ -47,7 +50,12 @@ export function HeroSection({
       <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-4xl mx-auto w-full pt-2 sm:pt-6">
         {/* Centered Retro Barber Emblem */}
         {emblemUrl && (
-          <div className="mb-4 sm:mb-6 flex flex-col items-center">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+            className="mb-4 sm:mb-6 flex flex-col items-center"
+          >
             <div className="relative flex items-center justify-center">
               <div className="absolute inset-0 blur-2xl bg-black/50 scale-125 -z-10 rounded-full" />
               <img
@@ -56,21 +64,36 @@ export function HeroSection({
                 src={emblemUrl}
               />
             </div>
-          </div>
+          </motion.div>
         )}
 
         {/* Monumental Typography Block */}
         <div className="space-y-3 sm:space-y-4 max-w-3xl mx-auto">
-          <h1 className="text-2xl sm:text-5xl lg:text-6xl font-light uppercase tracking-tight text-atelier-text leading-[1.1] sm:leading-[1.05]">
+          <motion.h1
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.1, ease: [0.23, 1, 0.32, 1] }}
+            className="text-2xl sm:text-5xl lg:text-6xl font-light uppercase tracking-tight text-atelier-text leading-[1.1] sm:leading-[1.05]"
+          >
             {title}
-          </h1>
-          <p className="text-xs sm:text-base lg:text-lg text-atelier-secondary max-w-2xl mx-auto font-light leading-relaxed pt-1">
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.2, ease: [0.23, 1, 0.32, 1] }}
+            className="text-xs sm:text-base lg:text-lg text-atelier-secondary max-w-2xl mx-auto font-light leading-relaxed pt-1"
+          >
             {subtitle}
-          </p>
+          </motion.p>
         </div>
 
         {/* Editorial Action Duo */}
-        <div className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md">
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.3, ease: [0.23, 1, 0.32, 1] }}
+          className="mt-6 sm:mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 w-full max-w-md"
+        >
           <a
             href={primaryCtaUrl || '/booking'}
             className="w-full sm:w-auto min-w-[200px] inline-flex items-center justify-center px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 text-xs sm:text-sm font-semibold transition-colors duration-150 rounded-sm active:scale-[0.98]"
@@ -83,7 +106,7 @@ export function HeroSection({
           >
             <span>{secondaryCtaLabel || 'Explorar servicios'}</span>
           </a>
-        </div>
+        </motion.div>
       </div>
     </section>
   )

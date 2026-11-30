@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import { motion, AnimatePresence } from 'motion/react'
 import { PlusIcon as Plus, MinusIcon as Minus } from '@phosphor-icons/react'
 import type { FaqItem, FaqSectionProps } from '@/types/landing'
 
@@ -59,7 +60,7 @@ export function FaqSection({
             return (
               <div
                 key={item.id || idx}
-                className="bg-atelier-surface-low p-6 rounded-sm transition-colors"
+                className="bg-atelier-surface-low p-6 rounded-sm transition-colors border border-atelier-border/50"
               >
                 <button
                   type="button"
@@ -69,18 +70,33 @@ export function FaqSection({
                   <span className="text-base sm:text-lg font-medium text-atelier-text group-hover:text-atelier-gold transition-colors">
                     {item.question}
                   </span>
-                  <span className="ml-4 flex h-8 w-8 shrink-0 items-center justify-center bg-atelier-surface-highest text-atelier-secondary group-hover:text-atelier-gold transition-colors rounded-sm">
+                  <motion.span
+                    animate={{ rotate: isOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                    className="ml-4 flex h-8 w-8 shrink-0 items-center justify-center bg-atelier-surface-highest text-atelier-secondary group-hover:text-atelier-gold transition-colors rounded-sm"
+                  >
                     {isOpen ? <Minus size={16} /> : <Plus size={16} />}
-                  </span>
+                  </motion.span>
                 </button>
 
-                {isOpen && (
-                  <div className="pt-4 pr-10">
-                    <p className="text-sm sm:text-base text-atelier-secondary/90 leading-relaxed font-light">
-                      {item.answer}
-                    </p>
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      key="content"
+                      initial={{ height: 0, opacity: 0 }}
+                      animate={{ height: 'auto', opacity: 1 }}
+                      exit={{ height: 0, opacity: 0 }}
+                      transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}
+                      className="overflow-hidden"
+                    >
+                      <div className="pt-4 pr-4 sm:pr-10">
+                        <p className="text-sm sm:text-base text-atelier-secondary/90 leading-relaxed font-light">
+                          {item.answer}
+                        </p>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             )
           })}
