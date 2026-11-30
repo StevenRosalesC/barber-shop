@@ -66,11 +66,12 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
       photo: doc.photo,
     }))
 
-    // 3. Fetch global landing page business info
-    const landing = await payload.findGlobal({
-      slug: 'landing-page',
+    // 3. Fetch centralized business info
+    const businessData = await payload.findGlobal({
+      slug: 'business-info',
+      depth: 1,
     })
-    businessInfo = (landing?.businessInfo as BusinessInfo) || null
+    businessInfo = (businessData as unknown as BusinessInfo) || null
   } catch (err) {
     console.error('Error fetching booking data:', err)
   }
@@ -95,7 +96,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
       </main>
 
       {/* Footer */}
-      <Footer businessInfo={businessInfo} />
+      <Footer businessInfo={businessInfo} isBookingPage />
     </div>
   )
 }

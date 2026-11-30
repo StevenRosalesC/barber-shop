@@ -2,6 +2,7 @@ import React from 'react'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { LandingPage as LandingPageType, Service } from '@/payload-types'
+import type { ServiceItem, BusinessInfo } from '@/types/landing'
 import { Navbar } from '@/components/landing/Navbar'
 import { HeroSection } from '@/components/landing/HeroSection'
 import { ServicesSection } from '@/components/landing/ServicesSection'
@@ -11,7 +12,6 @@ import { TestimonialsSection } from '@/components/landing/TestimonialsSection'
 import { FaqSection } from '@/components/landing/FaqSection'
 import { PreFooterCta } from '@/components/landing/PreFooterCta'
 import { Footer } from '@/components/landing/Footer'
-import type { ServiceItem } from '@/types/landing'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,15 +20,24 @@ export default async function HomePage() {
   const payload = await getPayload({ config: payloadConfig })
 
   let landingPage: LandingPageType | null = null
+  let businessInfo: BusinessInfo | null = null
   let activeServices: ServiceItem[] = []
 
   try {
-    landingPage = await payload.findGlobal({
-      slug: 'landing-page',
-      depth: 2,
-    })
+    const [landingData, businessData] = await Promise.all([
+      payload.findGlobal({
+        slug: 'landing-page',
+        depth: 2,
+      }),
+      payload.findGlobal({
+        slug: 'business-info',
+        depth: 2,
+      }),
+    ])
+    landingPage = landingData
+    businessInfo = businessData as unknown as BusinessInfo
   } catch (err) {
-    console.error('Error fetching LandingPage global:', err)
+    console.error('Error fetching globals:', err)
   }
 
   try {
@@ -62,7 +71,6 @@ export default async function HomePage() {
   const lookbook = landingPage?.lookbook
   const testimonials = landingPage?.testimonials
   const faq = landingPage?.faq
-  const businessInfo = landingPage?.businessInfo
 
   return (
     <div className="min-h-[100dvh] bg-atelier-bg text-atelier-text selection:bg-atelier-gold selection:text-stone-950 font-sans">
@@ -103,15 +111,15 @@ export default async function HomePage() {
         {/* 5. Precision Editorial Lookbook */}
         <LookbookSection
           title={lookbook?.title}
-          instagramHandle={lookbook?.instagramHandle || businessInfo?.instagram}
-          instagramUrl={lookbook?.instagramUrl || businessInfo?.instagramUrl}
+          instagramHandle={businessInfo?.instagram}
+          instagramUrl={businessInfo?.instagramUrl}
           items={lookbook?.items}
         />
 
         {/* 6. Verified Testimonials */}
         <TestimonialsSection
           title={testimonials?.title}
-          googleReviewUrl={testimonials?.googleReviewUrl || businessInfo?.googleMapsUrl}
+          googleReviewUrl={businessInfo?.googleReviewUrl || businessInfo?.googleMapsUrl}
           items={testimonials?.items}
         />
 

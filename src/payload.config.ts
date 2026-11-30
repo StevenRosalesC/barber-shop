@@ -18,6 +18,7 @@ import { Services } from './collections/Services'
 import { DaysOff } from './collections/DaysOff'
 import { Appointments } from './collections/Appointments'
 import { LandingPage } from './globals/LandingPage'
+import { BusinessInfo } from './globals/BusinessInfo'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -44,6 +45,7 @@ export default buildConfig({
   ],
   globals: [
     LandingPage,
+    BusinessInfo,
   ],
   email: nodemailerAdapter({
     defaultFromAddress: process.env.RESEND_DEFAULT_FROM || process.env.SMTP_FROM || 'citas@barbershop.local',

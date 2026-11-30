@@ -23,6 +23,7 @@ export interface BusinessSchedule {
 }
 
 export interface BusinessInfo {
+  id?: number | string
   logo?: number | Media | string | null
   brandName?: string | null
   showBrandNameInNav?: boolean | null
@@ -32,6 +33,7 @@ export interface BusinessInfo {
   whatsapp?: string | null
   email?: string | null
   googleMapsUrl?: string | null
+  googleReviewUrl?: string | null
   schedules?: BusinessSchedule[] | null
   instagram?: string | null
   instagramUrl?: string | null
@@ -45,6 +47,7 @@ export interface NavbarProps {
 
 export interface FooterProps {
   businessInfo?: BusinessInfo | null
+  isBookingPage?: boolean
 }
 
 export interface ServiceItem {

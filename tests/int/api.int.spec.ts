@@ -17,4 +17,12 @@ describe('API', () => {
     })
     expect(users).toBeDefined()
   })
+
+  it('fetches business-info global', async () => {
+    const businessInfo = await payload.findGlobal({
+      slug: 'business-info',
+    })
+    expect(businessInfo).toBeDefined()
+    expect(businessInfo.brandName).toBeDefined()
+  })
 })

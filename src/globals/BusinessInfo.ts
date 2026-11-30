@@ -1,0 +1,271 @@
+import type { GlobalConfig } from 'payload'
+
+export const BusinessInfo: GlobalConfig = {
+  slug: 'business-info',
+  label: {
+    es: 'Información del Negocio',
+    en: 'Business Info',
+  },
+  access: {
+    read: () => true,
+    update: ({ req: { user } }) => Boolean(user),
+  },
+  fields: [
+    {
+      type: 'tabs',
+      tabs: [
+        // ==========================================
+        // 1. Brand Identity
+        // ==========================================
+        {
+          label: {
+            es: 'Identidad & Marca',
+            en: 'Brand Identity',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'brandName',
+                  type: 'text',
+                  defaultValue: 'Barbershop',
+                  required: true,
+                  label: {
+                    es: 'Nombre del establecimiento',
+                    en: 'Business name',
+                  },
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'logo',
+                  type: 'relationship',
+                  relationTo: 'media',
+                  label: {
+                    es: 'Logotipo principal',
+                    en: 'Main logo',
+                  },
+                  admin: {
+                    width: '50%',
+                    description: {
+                      es: 'Logo para la barra de navegación (Navbar), pie de página (Footer) y tickets',
+                      en: 'Logo displayed in Navbar, Footer, and confirmation tickets',
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'showBrandNameInNav',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: {
+                    es: 'Mostrar nombre junto al logo en la barra de navegación',
+                    en: 'Show brand name next to logo in navbar',
+                  },
+                  admin: {
+                    width: '50%',
+                    description: {
+                      es: 'Desmarca esta casilla si tu logotipo gráfico ya contiene el nombre',
+                      en: 'Uncheck if your logo graphic already includes the business name',
+                    },
+                  },
+                },
+                {
+                  name: 'tagline',
+                  type: 'text',
+                  defaultValue:
+                    'Santuario de corte y afeitado tradicional. Precisión arquitectónica y cosmética artesanal para el caballero contemporáneo.',
+                  label: {
+                    es: 'Lema / Descripción corta (Tagline)',
+                    en: 'Tagline / Short description',
+                  },
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+          ],
+        },
+
+        // ==========================================
+        // 2. Contact & Location
+        // ==========================================
+        {
+          label: {
+            es: 'Contacto & Ubicación',
+            en: 'Contact & Location',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'phone',
+                  type: 'text',
+                  defaultValue: '+54 (11) 4892-9100',
+                  label: {
+                    es: 'Teléfono de contacto',
+                    en: 'Contact phone',
+                  },
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'whatsapp',
+                  type: 'text',
+                  defaultValue: '+54 9 11 4892-9100',
+                  label: {
+                    es: 'Número de WhatsApp',
+                    en: 'WhatsApp number',
+                  },
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'email',
+                  type: 'email',
+                  defaultValue: 'concierge@atelierbarbershop.com',
+                  label: {
+                    es: 'Correo electrónico de atención',
+                    en: 'Contact email',
+                  },
+                  admin: { width: '34%' },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'address',
+                  type: 'text',
+                  defaultValue: 'Av. Libertador 4820, Suite 3B',
+                  required: true,
+                  label: {
+                    es: 'Dirección física del local',
+                    en: 'Physical address',
+                  },
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'googleMapsUrl',
+                  type: 'text',
+                  defaultValue: 'https://maps.google.com',
+                  label: {
+                    es: 'Enlace a Google Maps (Ubicación)',
+                    en: 'Google Maps location URL',
+                  },
+                  admin: { width: '33%' },
+                },
+                {
+                  name: 'googleReviewUrl',
+                  type: 'text',
+                  defaultValue: 'https://maps.google.com',
+                  label: {
+                    es: 'Enlace para ver / dejar Reseñas en Google',
+                    en: 'Google Maps review link',
+                  },
+                  admin: { width: '34%' },
+                },
+              ],
+            },
+          ],
+        },
+
+        // ==========================================
+        // 3. Opening Hours
+        // ==========================================
+        {
+          label: {
+            es: 'Horarios de Atención',
+            en: 'Opening Hours',
+          },
+          fields: [
+            {
+              name: 'schedules',
+              type: 'array',
+              label: {
+                es: 'Franjas de horarios de atención',
+                en: 'Opening hour ranges',
+              },
+              labels: {
+                singular: { es: 'Horario', en: 'Schedule' },
+                plural: { es: 'Horarios', en: 'Schedules' },
+              },
+              defaultValue: [
+                { days: 'Lunes – Viernes', hours: '10:00 — 20:00' },
+                { days: 'Sábados', hours: '09:00 — 19:00' },
+                { days: 'Domingos', hours: 'Cerrado' },
+              ],
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'days',
+                      type: 'text',
+                      required: true,
+                      label: {
+                        es: 'Días (ej. Lunes – Viernes, Sábados)',
+                        en: 'Days (e.g. Monday – Friday)',
+                      },
+                      admin: { width: '50%' },
+                    },
+                    {
+                      name: 'hours',
+                      type: 'text',
+                      required: true,
+                      label: {
+                        es: 'Horario (ej. 10:00 — 20:00 o Cerrado)',
+                        en: 'Hours (e.g. 10:00 — 20:00 or Closed)',
+                      },
+                      admin: { width: '50%' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+
+        // ==========================================
+        // 4. Social Media
+        // ==========================================
+        {
+          label: {
+            es: 'Redes Sociales',
+            en: 'Social Media',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'instagram',
+                  type: 'text',
+                  defaultValue: '@atelier.barbershop',
+                  label: {
+                    es: 'Cuenta de Instagram (Handle, ej. @atelier.barbershop)',
+                    en: 'Instagram handle',
+                  },
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'instagramUrl',
+                  type: 'text',
+                  defaultValue: 'https://instagram.com',
+                  label: {
+                    es: 'URL del perfil de Instagram',
+                    en: 'Instagram profile URL',
+                  },
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    },
+  ],
+}

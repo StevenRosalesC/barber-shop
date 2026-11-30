@@ -102,9 +102,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'landing-page': LandingPage;
+    'business-info': BusinessInfo;
   };
   globalsSelect: {
     'landing-page': LandingPageSelect<false> | LandingPageSelect<true>;
+    'business-info': BusinessInfoSelect<false> | BusinessInfoSelect<true>;
   };
   locale: null;
   widgets: {
@@ -873,8 +875,6 @@ export interface LandingPage {
   lookbook: {
     badge?: string | null;
     title: string;
-    instagramHandle?: string | null;
-    instagramUrl?: string | null;
     items?:
       | {
           image?: (number | null) | Media;
@@ -887,7 +887,6 @@ export interface LandingPage {
   testimonials: {
     badge?: string | null;
     title: string;
-    googleReviewUrl?: string | null;
     items?:
       | {
           author: string;
@@ -909,32 +908,40 @@ export interface LandingPage {
         }[]
       | null;
   };
-  businessInfo?: {
-    /**
-     * Logo image displayed in Navbar and Footer
-     */
-    logo?: (number | null) | Media;
-    brandName?: string | null;
-    /**
-     * Uncheck if your logo already contains the shop name
-     */
-    showBrandNameInNav?: boolean | null;
-    tagline?: string | null;
-    address?: string | null;
-    googleMapsUrl?: string | null;
-    phone?: string | null;
-    whatsapp?: string | null;
-    email?: string | null;
-    schedules?:
-      | {
-          days: string;
-          hours: string;
-          id?: string | null;
-        }[]
-      | null;
-    instagram?: string | null;
-    instagramUrl?: string | null;
-  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "business-info".
+ */
+export interface BusinessInfo {
+  id: number;
+  brandName: string;
+  /**
+   * Logo displayed in Navbar, Footer, and confirmation tickets
+   */
+  logo?: (number | null) | Media;
+  /**
+   * Uncheck if your logo graphic already includes the business name
+   */
+  showBrandNameInNav?: boolean | null;
+  tagline?: string | null;
+  phone?: string | null;
+  whatsapp?: string | null;
+  email?: string | null;
+  address: string;
+  googleMapsUrl?: string | null;
+  googleReviewUrl?: string | null;
+  schedules?:
+    | {
+        days: string;
+        hours: string;
+        id?: string | null;
+      }[]
+    | null;
+  instagram?: string | null;
+  instagramUrl?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1004,8 +1011,6 @@ export interface LandingPageSelect<T extends boolean = true> {
     | {
         badge?: T;
         title?: T;
-        instagramHandle?: T;
-        instagramUrl?: T;
         items?:
           | T
           | {
@@ -1020,7 +1025,6 @@ export interface LandingPageSelect<T extends boolean = true> {
     | {
         badge?: T;
         title?: T;
-        googleReviewUrl?: T;
         items?:
           | T
           | {
@@ -1044,28 +1048,34 @@ export interface LandingPageSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  businessInfo?:
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "business-info_select".
+ */
+export interface BusinessInfoSelect<T extends boolean = true> {
+  brandName?: T;
+  logo?: T;
+  showBrandNameInNav?: T;
+  tagline?: T;
+  phone?: T;
+  whatsapp?: T;
+  email?: T;
+  address?: T;
+  googleMapsUrl?: T;
+  googleReviewUrl?: T;
+  schedules?:
     | T
     | {
-        logo?: T;
-        brandName?: T;
-        showBrandNameInNav?: T;
-        tagline?: T;
-        address?: T;
-        googleMapsUrl?: T;
-        phone?: T;
-        whatsapp?: T;
-        email?: T;
-        schedules?:
-          | T
-          | {
-              days?: T;
-              hours?: T;
-              id?: T;
-            };
-        instagram?: T;
-        instagramUrl?: T;
+        days?: T;
+        hours?: T;
+        id?: T;
       };
+  instagram?: T;
+  instagramUrl?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
