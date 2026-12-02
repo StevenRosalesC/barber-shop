@@ -1,0 +1,117 @@
+/* ==========================================================================
+   BarberOS — Custom Admin Branding & Login Styling
+   ========================================================================== */
+
+.barberos-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+
+.barberos-logo__mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 9999px;
+  background-color: #131315;
+  color: #d49b42;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(212, 155, 66, 0.2);
+}
+
+.barberos-logo__subtitle {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+.barberos-login-subtitle {
+  margin: 0 auto 1.5rem;
+  max-width: 340px;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--theme-elevation-600);
+}
+
+.barberos-login-footer {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--theme-elevation-150);
+  text-align: center;
+}
+
+.barberos-login-backlink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  color: var(--theme-elevation-600);
+  text-decoration: none;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: #d49b42;
+  }
+}
+
+/* Polished login card container */
+.template-minimal {
+  background: radial-gradient(
+      circle at 50% 0%,
+      rgba(212, 155, 66, 0.09) 0%,
+      transparent 55%
+    ),
+    var(--theme-bg);
+
+  .template-minimal__wrap {
+    background-color: var(--theme-elevation-50);
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 10px;
+    padding: 2.5rem 2.25rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+  }
+
+  .login__brand {
+    margin-bottom: 0.75rem;
+    display: flex;
+    justify-content: center;
+  }
+
+  .form-submit {
+    margin-top: 1.5rem;
+
+    button[type='submit'] {
+      width: 100%;
+      background-color: #d49b42;
+      color: #0e0e10;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+
+      &:hover {
+        background-color: #c28c36;
+      }
+
+      &:active {
+        transform: scale(0.99);
+      }
+    }
+  }
+}
+
+/* Hover feedback on custom header icon */
+.barberos-icon {
+  transition: border-color 0.15s ease, transform 0.15s ease;
+
+  &:hover {
+    border-color: rgba(212, 155, 66, 0.85) !important;
+  }
+}

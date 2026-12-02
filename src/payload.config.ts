@@ -29,6 +29,27 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    meta: {
+      title: 'BarberOS',
+      titleSuffix: ' — BarberOS',
+      description: 'BarberOS — Panel de administración de citas, barberos y contenido.',
+      defaultOGImageType: 'off',
+      icons: [
+        {
+          rel: 'icon',
+          type: 'image/svg+xml',
+          url: '/barberos-icon.svg',
+        },
+      ],
+    },
+    components: {
+      graphics: {
+        Logo: '/components/admin/AdminLogo#AdminLogo',
+        Icon: '/components/admin/AdminIcon#AdminIcon',
+      },
+      beforeLogin: ['/components/admin/BeforeLogin#BeforeLogin'],
+      afterLogin: ['/components/admin/AfterLogin#AfterLogin'],
+    },
   },
   i18n: {
     supportedLanguages: { es, en },
