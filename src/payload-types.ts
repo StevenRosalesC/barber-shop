@@ -942,6 +942,26 @@ export interface BusinessInfo {
     | null;
   instagram?: string | null;
   instagramUrl?: string | null;
+  /**
+   * Optional. If left empty, automatically generated from business name and hero headline.
+   */
+  seoTitle?: string | null;
+  /**
+   * Recommended 120-160 characters. Falls back to the business tagline if empty.
+   */
+  seoDescription?: string | null;
+  /**
+   * Example: barbershop, haircut, beard trim, online booking
+   */
+  seoKeywords?: string | null;
+  /**
+   * Ideal 1200x630px. Shown when sharing the link on WhatsApp, social media, etc.
+   */
+  ogImage?: (number | null) | Media;
+  /**
+   * Optional. Falls back to the main logo if not provided.
+   */
+  favicon?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1076,6 +1096,11 @@ export interface BusinessInfoSelect<T extends boolean = true> {
       };
   instagram?: T;
   instagramUrl?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  seoKeywords?: T;
+  ogImage?: T;
+  favicon?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

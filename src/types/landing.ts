@@ -37,6 +37,11 @@ export interface BusinessInfo {
   schedules?: BusinessSchedule[] | null
   instagram?: string | null
   instagramUrl?: string | null
+  seoTitle?: string | null
+  seoDescription?: string | null
+  seoKeywords?: string | null
+  ogImage?: number | Media | string | null
+  favicon?: number | Media | string | null
 }
 
 export interface NavbarProps {

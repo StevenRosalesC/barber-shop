@@ -1,6 +1,7 @@
 import React from 'react'
 import { Outfit } from 'next/font/google'
 import type { Metadata, Viewport } from 'next'
+import { buildBaseMetadata, getBusinessInfo } from '@/lib/seo'
 import './styles.css'
 
 const outfit = Outfit({
@@ -9,10 +10,9 @@ const outfit = Outfit({
   variable: '--font-outfit',
 })
 
-export const metadata: Metadata = {
-  title: 'Barbershop | El estándar del buen corte y la precisión',
-  description:
-    'Santuario de corte y afeitado tradicional. Reserva tu turno en línea con maestros barberos. Técnica tradicional, navaja japonesa y puntualidad garantizada.',
+export async function generateMetadata(): Promise<Metadata> {
+  const businessInfo = await getBusinessInfo()
+  return buildBaseMetadata(businessInfo)
 }
 
 export const viewport: Viewport = {

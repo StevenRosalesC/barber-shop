@@ -133,6 +133,7 @@ export const defaultBusinessInfoData = {
   email: 'concierge@atelierbarbershop.com',
   instagram: '@atelier.barbershop',
   instagramUrl: 'https://instagram.com',
+  seoKeywords: 'barbería, corte de cabello, perfilado de barba, toalla caliente, reservar cita online',
   schedules: [
     { days: 'Lunes a Sábado', hours: '09:00 - 20:00' },
     { days: 'Domingo', hours: 'Cerrado por mantenimiento' },

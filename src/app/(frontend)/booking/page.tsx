@@ -2,17 +2,18 @@ import React from 'react'
 import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
+import { buildBookingMetadata, getBusinessInfo } from '@/lib/seo'
 import { Navbar } from '@/components/landing/Navbar'
 import { Footer } from '@/components/landing/Footer'
 import { BookingWizard } from '@/components/booking/BookingWizard'
-import type { ServiceItem, BusinessInfo } from '@/types/landing'
-
-export const metadata: Metadata = {
-  title: 'Reservar Turno | Barbershop & Grooming Atelier',
-  description: 'Reserva tu turno en línea en minutos. Selecciona servicio, barbero y horario en tiempo real.',
-}
+import type { ServiceItem } from '@/types/landing'
 
 export const dynamic = 'force-dynamic'
+
+export async function generateMetadata(): Promise<Metadata> {
+  const businessInfo = await getBusinessInfo()
+  return buildBookingMetadata(businessInfo)
+}
 
 interface BookingPageProps {
   searchParams: Promise<{
@@ -29,18 +30,27 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
 
   let activeServices: ServiceItem[] = []
   let activeBarbers: any[] = []
-  let businessInfo: BusinessInfo | null = null
+  const businessInfo = await getBusinessInfo()
 
   try {
-    // 1. Fetch active services
-    const servicesDocs = await payload.find({
-      collection: 'services',
-      where: {
-        active: { equals: true },
-      },
-      sort: 'order',
-      limit: 20,
-    })
+    // 1. Fetch active services and barbers in parallel
+    const [servicesDocs, barbersDocs] = await Promise.all([
+      payload.find({
+        collection: 'services',
+        where: {
+          active: { equals: true },
+        },
+        sort: 'order',
+        limit: 20,
+      }),
+      payload.find({
+        collection: 'barbers',
+        where: {
+          active: { equals: true },
+        },
+        limit: 10,
+      }),
+    ])
 
     activeServices = (servicesDocs.docs || []).map((doc: any) => ({
       id: doc.id,
@@ -50,28 +60,12 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
       description: doc.description,
     }))
 
-    // 2. Fetch active barbers
-    const barbersDocs = await payload.find({
-      collection: 'barbers',
-      where: {
-        active: { equals: true },
-      },
-      limit: 10,
-    })
-
     activeBarbers = (barbersDocs.docs || []).map((doc: any) => ({
       id: doc.id,
       name: doc.name,
       bio: doc.bio,
       photo: doc.photo,
     }))
-
-    // 3. Fetch centralized business info
-    const businessData = await payload.findGlobal({
-      slug: 'business-info',
-      depth: 1,
-    })
-    businessInfo = (businessData as unknown as BusinessInfo) || null
   } catch (err) {
     console.error('Error fetching booking data:', err)
   }

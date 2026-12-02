@@ -1,8 +1,16 @@
 import React from 'react'
+import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
-import type { LandingPage as LandingPageType, Service } from '@/payload-types'
-import type { ServiceItem, BusinessInfo } from '@/types/landing'
+import type { Service } from '@/payload-types'
+import type { ServiceItem } from '@/types/landing'
+import {
+  buildBarberShopJsonLd,
+  buildFaqJsonLd,
+  buildHomeMetadata,
+  getBusinessInfo,
+  getLandingPage,
+} from '@/lib/seo'
 import { Navbar } from '@/components/landing/Navbar'
 import { HeroSection } from '@/components/landing/HeroSection'
 import { ServicesSection } from '@/components/landing/ServicesSection'
@@ -15,30 +23,17 @@ import { Footer } from '@/components/landing/Footer'
 
 export const dynamic = 'force-dynamic'
 
+export async function generateMetadata(): Promise<Metadata> {
+  const [businessInfo, landingPage] = await Promise.all([getBusinessInfo(), getLandingPage()])
+  return buildHomeMetadata(businessInfo, landingPage)
+}
+
 export default async function HomePage() {
   const payloadConfig = await config
   const payload = await getPayload({ config: payloadConfig })
 
-  let landingPage: LandingPageType | null = null
-  let businessInfo: BusinessInfo | null = null
+  const [landingPage, businessInfo] = await Promise.all([getLandingPage(), getBusinessInfo()])
   let activeServices: ServiceItem[] = []
-
-  try {
-    const [landingData, businessData] = await Promise.all([
-      payload.findGlobal({
-        slug: 'landing-page',
-        depth: 2,
-      }),
-      payload.findGlobal({
-        slug: 'business-info',
-        depth: 2,
-      }),
-    ])
-    landingPage = landingData
-    businessInfo = businessData as unknown as BusinessInfo
-  } catch (err) {
-    console.error('Error fetching globals:', err)
-  }
 
   try {
     const servicesData = await payload.find({
@@ -72,8 +67,31 @@ export default async function HomePage() {
   const testimonials = landingPage?.testimonials
   const faq = landingPage?.faq
 
+  const barberShopJsonLd = buildBarberShopJsonLd({
+    businessInfo,
+    landingPage,
+    services: activeServices,
+  })
+  const faqJsonLd = buildFaqJsonLd(faq?.items)
+
   return (
     <div className="min-h-[100dvh] bg-atelier-bg text-atelier-text selection:bg-atelier-gold selection:text-stone-950 font-sans">
+      {/* Structured Data (JSON-LD) for Local SEO */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(barberShopJsonLd).replace(/</g, '\\u003c'),
+        }}
+      />
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, '\\u003c'),
+          }}
+        />
+      )}
+
       {/* 1. Header & Navigation */}
       <Navbar
         brandName={businessInfo?.brandName}

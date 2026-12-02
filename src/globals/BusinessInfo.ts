@@ -265,6 +265,97 @@ export const BusinessInfo: GlobalConfig = {
             },
           ],
         },
+
+        // ==========================================
+        // 5. SEO & Metadata
+        // ==========================================
+        {
+          label: {
+            es: 'SEO & Metadatos',
+            en: 'SEO & Metadata',
+          },
+          fields: [
+            {
+              name: 'seoTitle',
+              type: 'text',
+              label: {
+                es: 'Título SEO (Meta Title)',
+                en: 'SEO Title (Meta Title)',
+              },
+              admin: {
+                description: {
+                  es: 'Opcional. Si se deja vacío, se genera automáticamente con el nombre del establecimiento y el titular principal.',
+                  en: 'Optional. If left empty, automatically generated from business name and hero headline.',
+                },
+              },
+            },
+            {
+              name: 'seoDescription',
+              type: 'textarea',
+              label: {
+                es: 'Descripción SEO (Meta Description)',
+                en: 'SEO Description (Meta Description)',
+              },
+              admin: {
+                description: {
+                  es: 'Recomendado entre 120 y 160 caracteres. Si se deja vacío, usa el lema (Tagline) del negocio.',
+                  en: 'Recommended 120-160 characters. Falls back to the business tagline if empty.',
+                },
+              },
+            },
+            {
+              name: 'seoKeywords',
+              type: 'text',
+              label: {
+                es: 'Palabras clave (separadas por coma)',
+                en: 'Keywords (comma-separated)',
+              },
+              admin: {
+                description: {
+                  es: 'Ejemplo: barbería, corte de cabello, perfilado de barba, reservas online',
+                  en: 'Example: barbershop, haircut, beard trim, online booking',
+                },
+              },
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'ogImage',
+                  type: 'relationship',
+                  relationTo: 'media',
+                  label: {
+                    es: 'Imagen para compartir en redes (Open Graph)',
+                    en: 'Social share image (Open Graph)',
+                  },
+                  admin: {
+                    width: '50%',
+                    description: {
+                      es: 'Ideal 1200x630px. Se muestra al compartir el enlace en WhatsApp, Instagram o Facebook.',
+                      en: 'Ideal 1200x630px. Shown when sharing the link on WhatsApp, social media, etc.',
+                    },
+                  },
+                },
+                {
+                  name: 'favicon',
+                  type: 'relationship',
+                  relationTo: 'media',
+                  label: {
+                    es: 'Favicon (Ícono de pestaña)',
+                    en: 'Favicon (Browser tab icon)',
+                  },
+                  admin: {
+                    width: '50%',
+                    description: {
+                      es: 'Opcional. Si no se sube, se usará el logotipo principal como ícono.',
+                      en: 'Optional. Falls back to the main logo if not provided.',
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        },
       ],
     },
   ],
