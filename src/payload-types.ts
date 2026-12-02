@@ -191,6 +191,16 @@ export interface Client {
   email: string;
   phone: string;
   /**
+   * Automatically increments by 1 when an appointment is marked Completed.
+   */
+  loyaltyStamps?: number | null;
+  loyaltyTotalVisits?: number | null;
+  loyaltyRewardsRedeemed?: number | null;
+  /**
+   * Unique token used to view the loyalty card at /fidelidad/<token>.
+   */
+  loyaltyToken?: string | null;
+  /**
    * Only visible to barbershop staff
    */
   internalNotes?: string | null;
@@ -284,6 +294,10 @@ export interface Appointment {
    * Indica si ya se envió el recordatorio de 10 minutos previos
    */
   reminderSent?: boolean | null;
+  /**
+   * Automatically checked once this completed appointment credits +1 stamp to the client.
+   */
+  loyaltyCredited?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -591,6 +605,10 @@ export interface ClientsSelect<T extends boolean = true> {
   name?: T;
   email?: T;
   phone?: T;
+  loyaltyStamps?: T;
+  loyaltyTotalVisits?: T;
+  loyaltyRewardsRedeemed?: T;
+  loyaltyToken?: T;
   internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -674,6 +692,7 @@ export interface AppointmentsSelect<T extends boolean = true> {
   notes?: T;
   status?: T;
   reminderSent?: T;
+  loyaltyCredited?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -962,6 +981,19 @@ export interface BusinessInfo {
    * Optional. Falls back to the main logo if not provided.
    */
   favicon?: (number | null) | Media;
+  /**
+   * Clients earn 1 stamp each time an appointment is marked Completed.
+   */
+  loyaltyEnabled?: boolean | null;
+  /**
+   * Number of completed visits to unlock the reward (e.g. 5 or 6).
+   */
+  loyaltyStampsGoal?: number | null;
+  /**
+   * Example: "Free haircut" or "50% off your next service".
+   */
+  loyaltyRewardTitle?: string | null;
+  loyaltyRewardDescription?: string | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -1101,6 +1133,10 @@ export interface BusinessInfoSelect<T extends boolean = true> {
   seoKeywords?: T;
   ogImage?: T;
   favicon?: T;
+  loyaltyEnabled?: T;
+  loyaltyStampsGoal?: T;
+  loyaltyRewardTitle?: T;
+  loyaltyRewardDescription?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -1,4 +1,8 @@
 import type { CollectionConfig } from 'payload'
+import { generateLoyaltyToken, getLoyaltyCardUrl, getLoyaltyConfig } from '@/lib/loyalty'
+import { sendVisitCompletedEmail } from '@/lib/email'
+import { getSiteUrl } from '@/lib/seo'
+import type { BusinessInfo } from '@/types/landing'
 
 export const Appointments: CollectionConfig = {
   slug: 'appointments',
@@ -24,7 +28,12 @@ export const Appointments: CollectionConfig = {
   },
   hooks: {
     beforeChange: [
-      async ({ data, req }) => {
+      async ({ data, operation, req }) => {
+        // Prevent unauthenticated public booking requests from spoofing loyalty credit state
+        if (operation === 'create' && !req.user) {
+          data.loyaltyCredited = false
+        }
+
         // Automatically calculate endTime based on service duration
         if (data.startTime && data.service) {
           const serviceId = typeof data.service === 'object' ? data.service.id : data.service
@@ -32,6 +41,7 @@ export const Appointments: CollectionConfig = {
           const service = await req.payload.findByID({
             collection: 'services',
             id: serviceId,
+            req,
           })
 
           if (service && service.duration) {
@@ -40,6 +50,137 @@ export const Appointments: CollectionConfig = {
           }
         }
         return data
+      },
+    ],
+    afterChange: [
+      async ({ doc, previousDoc, req, context }) => {
+        if (context?.skipLoyaltyHook) return doc
+        if (doc.status !== 'completed' || doc.loyaltyCredited) return doc
+
+        try {
+          const businessData = await req.payload.findGlobal({
+            slug: 'business-info',
+            depth: 0,
+            req,
+          })
+
+          const businessInfo = (businessData as unknown as BusinessInfo) || null
+          const loyaltyConfig = getLoyaltyConfig(businessInfo)
+
+          const clientId =
+            typeof doc.client === 'object' && doc.client !== null ? doc.client.id : doc.client
+          if (!clientId) return doc
+
+          const clientDoc = await req.payload.findByID({
+            collection: 'clients',
+            id: clientId,
+            overrideAccess: true,
+            req,
+          })
+
+          if (!clientDoc) return doc
+
+          let updatedStamps = clientDoc.loyaltyStamps || 0
+          let updatedTotalVisits = clientDoc.loyaltyTotalVisits || 0
+          const rewardsRedeemed = clientDoc.loyaltyRewardsRedeemed || 0
+          const loyaltyToken = clientDoc.loyaltyToken || generateLoyaltyToken()
+
+          if (loyaltyConfig.enabled) {
+            updatedStamps += 1
+            updatedTotalVisits += 1
+
+            await req.payload.update({
+              collection: 'clients',
+              id: clientId,
+              overrideAccess: true,
+              req,
+              data: {
+                loyaltyStamps: updatedStamps,
+                loyaltyTotalVisits: updatedTotalVisits,
+                loyaltyToken,
+              },
+            })
+
+            await req.payload.update({
+              collection: 'appointments',
+              id: doc.id,
+              overrideAccess: true,
+              req,
+              context: {
+                ...context,
+                skipLoyaltyHook: true,
+              },
+              data: {
+                loyaltyCredited: true,
+              },
+            })
+          } else if (previousDoc?.status === 'completed') {
+            return doc
+          }
+
+          // Resolve service & barber names for the thank-you email
+          let serviceName: string | undefined
+          if (typeof doc.service === 'object' && doc.service !== null && 'name' in doc.service) {
+            serviceName = String(doc.service.name)
+          } else if (doc.service) {
+            const serviceDoc = await req.payload
+              .findByID({
+                collection: 'services',
+                id: doc.service,
+                depth: 0,
+                req,
+              })
+              .catch(() => null)
+            serviceName = serviceDoc?.name
+          }
+
+          let barberName: string | undefined
+          if (typeof doc.barber === 'object' && doc.barber !== null && 'name' in doc.barber) {
+            barberName = String(doc.barber.name)
+          } else if (doc.barber) {
+            const barberDoc = await req.payload
+              .findByID({
+                collection: 'barbers',
+                id: doc.barber,
+                depth: 0,
+                req,
+              })
+              .catch(() => null)
+            barberName = barberDoc?.name
+          }
+
+          // Send thank-you + loyalty card email asynchronously (skip SMTP during automated Vitest runs)
+          if (clientDoc.email && !process.env.VITEST) {
+            const siteUrl = getSiteUrl()
+            sendVisitCompletedEmail({
+              payload: req.payload,
+              brandName: businessInfo?.brandName || undefined,
+              clientName: clientDoc.name,
+              clientEmail: clientDoc.email,
+              serviceName,
+              barberName,
+              bookingUrl: `${siteUrl}/booking`,
+              googleReviewUrl: businessInfo?.googleReviewUrl || businessInfo?.googleMapsUrl,
+              loyalty: loyaltyConfig.enabled
+                ? {
+                    stamps: updatedStamps,
+                    stampsGoal: loyaltyConfig.stampsGoal,
+                    rewardTitle: loyaltyConfig.rewardTitle,
+                    rewardDescription: loyaltyConfig.rewardDescription,
+                    totalVisits: updatedTotalVisits,
+                    rewardsRedeemed,
+                    cardUrl: getLoyaltyCardUrl(loyaltyToken, siteUrl),
+                  }
+                : null,
+            }).catch((err) =>
+              req.payload.logger.error({ err }, 'Failed to dispatch visit completed email'),
+            )
+          }
+        } catch (err) {
+          req.payload.logger.error({ err }, 'Failed to process completed appointment loyalty flow')
+        }
+
+        return doc
       },
     ],
   },
@@ -151,6 +292,22 @@ export const Appointments: CollectionConfig = {
       defaultValue: false,
       admin: {
         description: 'Indica si ya se envió el recordatorio de 10 minutos previos',
+      },
+    },
+    {
+      name: 'loyaltyCredited',
+      type: 'checkbox',
+      defaultValue: false,
+      label: {
+        es: 'Sello de fidelidad acreditado',
+        en: 'Loyalty stamp credited',
+      },
+      admin: {
+        readOnly: true,
+        description: {
+          es: 'Se marca automáticamente cuando esta cita completada suma +1 sello al cliente.',
+          en: 'Automatically checked once this completed appointment credits +1 stamp to the client.',
+        },
       },
     },
   ],

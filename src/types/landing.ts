@@ -42,6 +42,10 @@ export interface BusinessInfo {
   seoKeywords?: string | null
   ogImage?: number | Media | string | null
   favicon?: number | Media | string | null
+  loyaltyEnabled?: boolean | null
+  loyaltyStampsGoal?: number | null
+  loyaltyRewardTitle?: string | null
+  loyaltyRewardDescription?: string | null
 }
 
 export interface NavbarProps {

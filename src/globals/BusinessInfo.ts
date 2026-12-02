@@ -356,6 +356,82 @@ export const BusinessInfo: GlobalConfig = {
             },
           ],
         },
+
+        // ==========================================
+        // 6. Loyalty Program
+        // ==========================================
+        {
+          label: {
+            es: 'Programa de Fidelidad',
+            en: 'Loyalty Program',
+          },
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'loyaltyEnabled',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: {
+                    es: 'Activar tarjeta de fidelidad digital',
+                    en: 'Enable digital loyalty card',
+                  },
+                  admin: {
+                    width: '50%',
+                    description: {
+                      es: 'Los clientes acumulan 1 sello cada vez que una cita se marca como Completada.',
+                      en: 'Clients earn 1 stamp each time an appointment is marked Completed.',
+                    },
+                  },
+                },
+                {
+                  name: 'loyaltyStampsGoal',
+                  type: 'number',
+                  defaultValue: 5,
+                  min: 2,
+                  max: 20,
+                  label: {
+                    es: 'Sellos necesarios para la recompensa',
+                    en: 'Stamps required for reward',
+                  },
+                  admin: {
+                    width: '50%',
+                    description: {
+                      es: 'Número de citas completadas para desbloquear el beneficio (ej. 5 o 6).',
+                      en: 'Number of completed visits to unlock the reward (e.g. 5 or 6).',
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              name: 'loyaltyRewardTitle',
+              type: 'text',
+              defaultValue: 'Corte de cortesía gratis',
+              label: {
+                es: 'Título de la recompensa',
+                en: 'Reward title',
+              },
+              admin: {
+                description: {
+                  es: 'Ejemplo: "Corte de cortesía gratis" o "50% de descuento en tu próximo corte".',
+                  en: 'Example: "Free haircut" or "50% off your next service".',
+                },
+              },
+            },
+            {
+              name: 'loyaltyRewardDescription',
+              type: 'textarea',
+              defaultValue:
+                'Al completar tus visitas en el sillón, disfruta tu próximo servicio principal sin costo.',
+              label: {
+                es: 'Descripción / Condiciones de la recompensa',
+                en: 'Reward description / terms',
+              },
+            },
+          ],
+        },
       ],
     },
   ],
