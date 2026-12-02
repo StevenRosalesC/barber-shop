@@ -17,6 +17,7 @@ import {
   MapPinIcon as MapPin,
 } from '@phosphor-icons/react'
 import type { ServiceItem, BusinessInfo } from '@/types/landing'
+import { LoyaltyCard } from '@/components/loyalty/LoyaltyCard'
 
 export interface BarberItem {
   id: number | string
@@ -928,6 +929,26 @@ export function BookingWizard({
               </div>
             </div>
           </div>
+
+          {/* Digital Loyalty Card Preview */}
+          {confirmedAppointment.loyalty?.enabled && (
+            <div className="max-w-md mx-auto">
+              <LoyaltyCard
+                brandName={businessInfo?.brandName}
+                clientName={confirmedAppointment.client?.name || clientName}
+                stamps={confirmedAppointment.loyalty.stamps || 0}
+                stampsGoal={confirmedAppointment.loyalty.stampsGoal || 5}
+                rewardTitle={confirmedAppointment.loyalty.rewardTitle || 'Corte de cortesía gratis'}
+                rewardDescription={confirmedAppointment.loyalty.rewardDescription}
+                totalVisits={confirmedAppointment.loyalty.totalVisits || 0}
+                rewardsRedeemed={confirmedAppointment.loyalty.rewardsRedeemed || 0}
+                cardUrl={confirmedAppointment.loyalty.cardUrl}
+                cardPath={confirmedAppointment.loyalty.cardPath}
+                hasPendingVisit
+                compact
+              />
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">

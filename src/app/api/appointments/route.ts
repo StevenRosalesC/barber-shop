@@ -3,6 +3,8 @@ import config from '@/payload.config'
 import { NextRequest, NextResponse } from 'next/server'
 import { calculateAvailableSlots, zonedTimeToUtc, DEFAULT_BUSINESS_TIMEZONE } from '@/lib/availability'
 import { sendBookingEmails } from '@/lib/email'
+import { generateLoyaltyToken, getLoyaltyCardUrl, getLoyaltyConfig } from '@/lib/loyalty'
+import type { BusinessInfo } from '@/types/landing'
 
 const BUSINESS_TIMEZONE = process.env.NEXT_PUBLIC_BUSINESS_TIMEZONE || DEFAULT_BUSINESS_TIMEZONE
 
@@ -178,45 +180,87 @@ export async function POST(req: NextRequest) {
       collection: 'clients',
       where: { email: { equals: clientEmail.trim().toLowerCase() } },
       limit: 1,
+      overrideAccess: true,
     })
 
     if (existingClientRes.totalDocs > 0) {
       clientDoc = existingClientRes.docs[0]
-      // Optionally update phone if changed
-      if (clientPhone && clientDoc.phone !== clientPhone) {
+      const updates: Record<string, unknown> = {}
+      if (clientPhone && clientDoc.phone !== clientPhone.trim()) {
+        updates.phone = clientPhone.trim()
+        updates.name = clientName.trim()
+      }
+      if (!clientDoc.loyaltyToken) {
+        updates.loyaltyToken = generateLoyaltyToken()
+      }
+      if (Object.keys(updates).length > 0) {
         clientDoc = await payload.update({
           collection: 'clients',
           id: clientDoc.id,
-          data: { phone: clientPhone, name: clientName },
+          overrideAccess: true,
+          data: updates,
         })
       }
     } else {
       clientDoc = await payload.create({
         collection: 'clients',
+        overrideAccess: true,
         data: {
           name: clientName.trim(),
           email: clientEmail.trim().toLowerCase(),
           phone: clientPhone.trim(),
+          loyaltyToken: generateLoyaltyToken(),
         },
       })
     }
 
-    // 6. Create appointment
-    const appointmentDoc = await payload.create({
-      collection: 'appointments',
-      data: {
-        client: clientDoc.id,
-        barber: targetBarber.id,
-        service: service.id,
-        startTime: startTimeISO,
-        status: 'confirmed',
-        notes: notes ? String(notes).trim() : undefined,
-      },
-    })
+    // 6. Create appointment and load business info for loyalty + emails
+    const [appointmentDoc, businessData] = await Promise.all([
+      payload.create({
+        collection: 'appointments',
+        data: {
+          client: clientDoc.id,
+          barber: targetBarber.id,
+          service: service.id,
+          startTime: startTimeISO,
+          status: 'confirmed',
+          notes: notes ? String(notes).trim() : undefined,
+        },
+      }),
+      payload
+        .findGlobal({
+          slug: 'business-info',
+          depth: 0,
+        })
+        .catch(() => null),
+    ])
+
+    const businessInfo = (businessData as unknown as BusinessInfo) || null
+    const loyaltyConfig = getLoyaltyConfig(businessInfo)
+    const loyaltyToken = clientDoc.loyaltyToken || ''
+    const loyaltyCardUrl = loyaltyToken ? getLoyaltyCardUrl(loyaltyToken) : undefined
+
+    const loyaltyPayload =
+      loyaltyConfig.enabled && loyaltyToken
+        ? {
+            enabled: true,
+            token: loyaltyToken,
+            cardUrl: loyaltyCardUrl,
+            cardPath: `/fidelidad/${loyaltyToken}`,
+            stamps: clientDoc.loyaltyStamps || 0,
+            stampsGoal: loyaltyConfig.stampsGoal,
+            rewardTitle: loyaltyConfig.rewardTitle,
+            rewardDescription: loyaltyConfig.rewardDescription,
+            totalVisits: clientDoc.loyaltyTotalVisits || 0,
+            rewardsRedeemed: clientDoc.loyaltyRewardsRedeemed || 0,
+          }
+        : null
 
     // 7. Dispatch booking emails (Client confirmation + Barber notification)
     sendBookingEmails({
       payload,
+      brandName: businessInfo?.brandName || undefined,
+      businessAddress: businessInfo?.address || undefined,
       clientName: clientDoc.name,
       clientEmail: clientDoc.email,
       clientPhone: clientDoc.phone,
@@ -228,6 +272,14 @@ export async function POST(req: NextRequest) {
       date,
       time,
       notes: notes ? String(notes).trim() : undefined,
+      loyalty: loyaltyPayload
+        ? {
+            stamps: loyaltyPayload.stamps,
+            stampsGoal: loyaltyPayload.stampsGoal,
+            rewardTitle: loyaltyPayload.rewardTitle,
+            cardUrl: loyaltyPayload.cardUrl || '',
+          }
+        : undefined,
     }).catch((err) => console.error('Error dispatching booking emails:', err))
 
     return NextResponse.json({
@@ -254,6 +306,7 @@ export async function POST(req: NextRequest) {
         time,
         startTime: appointmentDoc.startTime,
         endTime: appointmentDoc.endTime,
+        loyalty: loyaltyPayload,
       },
     })
   } catch (error: any) {
