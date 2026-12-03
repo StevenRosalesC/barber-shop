@@ -65,16 +65,23 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    return NextResponse.json({
-      success: true,
-      client: {
-        id: updatedClient.id,
-        name: updatedClient.name,
-        loyaltyStamps: updatedClient.loyaltyStamps,
-        loyaltyTotalVisits: updatedClient.loyaltyTotalVisits,
-        loyaltyRewardsRedeemed: updatedClient.loyaltyRewardsRedeemed,
+    return NextResponse.json(
+      {
+        success: true,
+        client: {
+          id: updatedClient.id,
+          name: updatedClient.name,
+          loyaltyStamps: updatedClient.loyaltyStamps,
+          loyaltyTotalVisits: updatedClient.loyaltyTotalVisits,
+          loyaltyRewardsRedeemed: updatedClient.loyaltyRewardsRedeemed,
+        },
       },
-    })
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+        },
+      },
+    )
   } catch (err) {
     console.error('Error redeeming loyalty reward:', err)
     return NextResponse.json(

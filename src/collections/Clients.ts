@@ -18,9 +18,9 @@ export const Clients: CollectionConfig = {
     defaultColumns: ['name', 'phone', 'email', 'loyaltyStamps', 'loyaltyTotalVisits', 'createdAt'],
   },
   access: {
-    // Public creation allowed for booking flow upserts; read/update/delete restricted to admin
+    // Restricted to authenticated staff; public booking upserts run through validated server route
     read: ({ req: { user } }) => Boolean(user),
-    create: () => true,
+    create: ({ req: { user } }) => Boolean(user),
     update: ({ req: { user } }) => Boolean(user),
     delete: ({ req: { user } }) => Boolean(user),
   },
@@ -50,6 +50,19 @@ export const Clients: CollectionConfig = {
         }
 
         return data
+      },
+    ],
+    beforeDelete: [
+      async ({ id, req }) => {
+        // Right to erasure: delete all appointments linked to this client before removing the profile
+        await req.payload.delete({
+          collection: 'appointments',
+          where: {
+            client: { equals: id },
+          },
+          overrideAccess: true,
+          req,
+        })
       },
     ],
   },
@@ -169,6 +182,24 @@ export const Clients: CollectionConfig = {
           },
         },
       ],
+    },
+    {
+      name: 'privacyAcceptedAt',
+      type: 'date',
+      label: {
+        es: 'Consentimiento de privacidad aceptado el',
+        en: 'Privacy policy accepted at',
+      },
+      admin: {
+        readOnly: true,
+        date: {
+          pickerAppearance: 'dayAndTime',
+        },
+        description: {
+          es: 'Fecha y hora en que el cliente aceptó la Política de Privacidad al reservar.',
+          en: 'Timestamp recorded when the client accepted the Privacy Policy during booking.',
+        },
+      },
     },
     {
       name: 'internalNotes',

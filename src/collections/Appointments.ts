@@ -21,10 +21,11 @@ export const Appointments: CollectionConfig = {
     defaultColumns: ['client', 'barber', 'service', 'startTime', 'status'],
   },
   access: {
-    read: () => true,
-    create: () => true, // Clients can create appointments through booking wizard
-    update: ({ req: { user } }) => Boolean(user), // Admin only
-    delete: ({ req: { user } }) => Boolean(user), // Admin only
+    // Restricted to authenticated staff; public booking and availability use validated server routes
+    read: ({ req: { user } }) => Boolean(user),
+    create: ({ req: { user } }) => Boolean(user),
+    update: ({ req: { user } }) => Boolean(user),
+    delete: ({ req: { user } }) => Boolean(user),
   },
   hooks: {
     beforeChange: [

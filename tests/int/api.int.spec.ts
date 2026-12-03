@@ -121,4 +121,82 @@ describe('API', () => {
       })
     }
   })
+
+  it('blocks unauthenticated access to appointments and clients collections', async () => {
+    await expect(
+      payload.find({
+        collection: 'appointments',
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+
+    await expect(
+      payload.find({
+        collection: 'clients',
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+
+    await expect(
+      payload.create({
+        collection: 'clients',
+        overrideAccess: false,
+        data: {
+          name: 'Unauthorized User',
+          email: `unauth-${Date.now()}@example.com`,
+          phone: '0990000000',
+        },
+      }),
+    ).rejects.toThrow()
+  })
+
+  it('cascades deletion of appointments when deleting a client profile (right to erasure)', async () => {
+    const [barbersRes, servicesRes] = await Promise.all([
+      payload.find({ collection: 'barbers', limit: 1 }),
+      payload.find({ collection: 'services', limit: 1 }),
+    ])
+
+    if (barbersRes.docs.length === 0 || servicesRes.docs.length === 0) {
+      return
+    }
+
+    const client = await payload.create({
+      collection: 'clients',
+      overrideAccess: true,
+      data: {
+        name: 'Erasure Test Client',
+        email: `erasure-test-${Date.now()}@example.com`,
+        phone: '0991112223',
+        privacyAcceptedAt: new Date().toISOString(),
+      },
+    })
+
+    const appointment = await payload.create({
+      collection: 'appointments',
+      overrideAccess: true,
+      data: {
+        client: client.id,
+        barber: barbersRes.docs[0].id,
+        service: servicesRes.docs[0].id,
+        startTime: new Date(Date.now() + 96 * 60 * 60 * 1000).toISOString(),
+        status: 'confirmed',
+      },
+    })
+
+    // Deleting the client directly should cascade-delete linked appointments
+    await payload.delete({
+      collection: 'clients',
+      id: client.id,
+      overrideAccess: true,
+    })
+
+    const remainingAppts = await payload.find({
+      collection: 'appointments',
+      overrideAccess: true,
+      where: {
+        id: { equals: appointment.id },
+      },
+    })
+    expect(remainingAppts.totalDocs).toBe(0)
+  })
 })

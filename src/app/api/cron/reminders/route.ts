@@ -7,11 +7,13 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: NextRequest) {
   try {
     const authHeader = req.headers.get('authorization')
-    const cronSecret = process.env.CRON_SECRET || 'barbershop-cron-secret'
+    const cronSecret = process.env.CRON_SECRET
 
-    // Verify Bearer token in production
-    if (process.env.NODE_ENV === 'production' && authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    // Fail closed in production if CRON_SECRET is missing or does not match
+    if (process.env.NODE_ENV === 'production') {
+      if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+      }
     }
 
     const payloadConfig = await config
@@ -24,6 +26,7 @@ export async function GET(req: NextRequest) {
 
     const upcomingAppts = await payload.find({
       collection: 'appointments',
+      overrideAccess: true,
       where: {
         and: [
           { status: { equals: 'confirmed' } },
@@ -37,9 +40,9 @@ export async function GET(req: NextRequest) {
     const processed: (string | number)[] = []
 
     for (const appt of upcomingAppts.docs) {
-      const barber = typeof appt.barber === 'object' ? appt.barber : await payload.findByID({ collection: 'barbers', id: String(appt.barber) })
-      const client = typeof appt.client === 'object' ? appt.client : await payload.findByID({ collection: 'clients', id: String(appt.client) })
-      const service = typeof appt.service === 'object' ? appt.service : await payload.findByID({ collection: 'services', id: String(appt.service) })
+      const barber = typeof appt.barber === 'object' ? appt.barber : await payload.findByID({ collection: 'barbers', id: String(appt.barber), overrideAccess: true })
+      const client = typeof appt.client === 'object' ? appt.client : await payload.findByID({ collection: 'clients', id: String(appt.client), overrideAccess: true })
+      const service = typeof appt.service === 'object' ? appt.service : await payload.findByID({ collection: 'services', id: String(appt.service), overrideAccess: true })
 
       const barberEmail = (barber as any)?.email || process.env.ADMIN_EMAIL || 'admin@barbershop.local'
 
@@ -66,6 +69,7 @@ export async function GET(req: NextRequest) {
       await payload.update({
         collection: 'appointments',
         id: appt.id,
+        overrideAccess: true,
         data: {
           reminderSent: true,
         },

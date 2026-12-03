@@ -88,6 +88,9 @@ export default buildConfig({
         },
   }),
   editor: lexicalEditor(),
+  graphQL: {
+    disablePlaygroundInProduction: true,
+  },
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),

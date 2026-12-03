@@ -201,6 +201,10 @@ export interface Client {
    */
   loyaltyToken?: string | null;
   /**
+   * Timestamp recorded when the client accepted the Privacy Policy during booking.
+   */
+  privacyAcceptedAt?: string | null;
+  /**
    * Only visible to barbershop staff
    */
   internalNotes?: string | null;
@@ -609,6 +613,7 @@ export interface ClientsSelect<T extends boolean = true> {
   loyaltyTotalVisits?: T;
   loyaltyRewardsRedeemed?: T;
   loyaltyToken?: T;
+  privacyAcceptedAt?: T;
   internalNotes?: T;
   updatedAt?: T;
   createdAt?: T;
