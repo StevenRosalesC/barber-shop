@@ -39,10 +39,11 @@ async function checkBarberAvailability(
 
   const apptsRes = await payload.find({
     collection: 'appointments',
+    overrideAccess: true,
     where: {
       and: [
         { barber: { equals: barber.id } },
-        { status: { in: ['confirmed'] } },
+        { status: { not_equals: 'cancelled' } },
         { startTime: { greater_than_equal: queryBufferStart, less_than_equal: queryBufferEnd } },
       ],
     },
@@ -59,6 +60,7 @@ async function checkBarberAvailability(
       startTime: a.startTime,
       endTime: a.endTime,
     })),
+    now: new Date(),
   })
 
   return availableSlots.includes(time)
@@ -76,12 +78,20 @@ export async function POST(req: NextRequest) {
       clientEmail,
       clientPhone,
       notes,
+      privacyAccepted,
     } = body
 
     // 1. Validation
     if (!serviceId || !date || !time || !clientName || !clientEmail || !clientPhone) {
       return NextResponse.json(
         { error: 'Todos los campos obligatorios deben completarse (servicio, fecha, hora, nombre, email, teléfono).' },
+        { status: 400 }
+      )
+    }
+
+    if (privacyAccepted !== true) {
+      return NextResponse.json(
+        { error: 'Debes aceptar la Política de Privacidad para completar tu reserva.' },
         { status: 400 }
       )
     }
@@ -175,6 +185,7 @@ export async function POST(req: NextRequest) {
     const startTimeISO = startDateObj.toISOString()
 
     // 5. Upsert client in 'clients' collection
+    const consentTimestamp = new Date().toISOString()
     let clientDoc: any = null
     const existingClientRes = await payload.find({
       collection: 'clients',
@@ -185,7 +196,9 @@ export async function POST(req: NextRequest) {
 
     if (existingClientRes.totalDocs > 0) {
       clientDoc = existingClientRes.docs[0]
-      const updates: Record<string, unknown> = {}
+      const updates: Record<string, unknown> = {
+        privacyAcceptedAt: consentTimestamp,
+      }
       if (clientPhone && clientDoc.phone !== clientPhone.trim()) {
         updates.phone = clientPhone.trim()
         updates.name = clientName.trim()
@@ -193,14 +206,12 @@ export async function POST(req: NextRequest) {
       if (!clientDoc.loyaltyToken) {
         updates.loyaltyToken = generateLoyaltyToken()
       }
-      if (Object.keys(updates).length > 0) {
-        clientDoc = await payload.update({
-          collection: 'clients',
-          id: clientDoc.id,
-          overrideAccess: true,
-          data: updates,
-        })
-      }
+      clientDoc = await payload.update({
+        collection: 'clients',
+        id: clientDoc.id,
+        overrideAccess: true,
+        data: updates,
+      })
     } else {
       clientDoc = await payload.create({
         collection: 'clients',
@@ -210,6 +221,7 @@ export async function POST(req: NextRequest) {
           email: clientEmail.trim().toLowerCase(),
           phone: clientPhone.trim(),
           loyaltyToken: generateLoyaltyToken(),
+          privacyAcceptedAt: consentTimestamp,
         },
       })
     }
@@ -218,6 +230,7 @@ export async function POST(req: NextRequest) {
     const [appointmentDoc, businessData] = await Promise.all([
       payload.create({
         collection: 'appointments',
+        overrideAccess: true,
         data: {
           client: clientDoc.id,
           barber: targetBarber.id,
@@ -282,33 +295,40 @@ export async function POST(req: NextRequest) {
         : undefined,
     }).catch((err) => console.error('Error dispatching booking emails:', err))
 
-    return NextResponse.json({
-      success: true,
-      appointment: {
-        id: appointmentDoc.id,
-        service: {
-          id: service.id,
-          name: service.name,
-          price: service.price,
-          duration: service.duration,
+    return NextResponse.json(
+      {
+        success: true,
+        appointment: {
+          id: appointmentDoc.id,
+          service: {
+            id: service.id,
+            name: service.name,
+            price: service.price,
+            duration: service.duration,
+          },
+          barber: {
+            id: targetBarber.id,
+            name: targetBarber.name,
+          },
+          client: {
+            id: clientDoc.id,
+            name: clientDoc.name,
+            email: clientDoc.email,
+            phone: clientDoc.phone,
+          },
+          date,
+          time,
+          startTime: appointmentDoc.startTime,
+          endTime: appointmentDoc.endTime,
+          loyalty: loyaltyPayload,
         },
-        barber: {
-          id: targetBarber.id,
-          name: targetBarber.name,
-        },
-        client: {
-          id: clientDoc.id,
-          name: clientDoc.name,
-          email: clientDoc.email,
-          phone: clientDoc.phone,
-        },
-        date,
-        time,
-        startTime: appointmentDoc.startTime,
-        endTime: appointmentDoc.endTime,
-        loyalty: loyaltyPayload,
       },
-    })
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+        },
+      },
+    )
   } catch (error: any) {
     console.error('Error creating appointment:', error)
 

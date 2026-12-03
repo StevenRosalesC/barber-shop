@@ -96,6 +96,7 @@ export async function GET(req: NextRequest) {
 
     const appointmentsResult = await payload.find({
       collection: 'appointments',
+      overrideAccess: true,
       where: {
         and: [
           {
@@ -133,23 +134,31 @@ export async function GET(req: NextRequest) {
       daysOffDates: [],
       existingAppointments,
       slotInterval: 15,
+      now: new Date(),
     })
 
-    return NextResponse.json({
-      date,
-      timeZone: BUSINESS_TIMEZONE,
-      barber: {
-        id: barber.id,
-        name: barber.name,
+    return NextResponse.json(
+      {
+        date,
+        timeZone: BUSINESS_TIMEZONE,
+        barber: {
+          id: barber.id,
+          name: barber.name,
+        },
+        service: {
+          id: service.id,
+          name: service.name,
+          duration: service.duration,
+          price: service.price,
+        },
+        availableSlots,
       },
-      service: {
-        id: service.id,
-        name: service.name,
-        duration: service.duration,
-        price: service.price,
+      {
+        headers: {
+          'Cache-Control': 'no-store',
+        },
       },
-      availableSlots,
-    })
+    )
   } catch (error) {
     console.error('Error calculating availability:', error)
     return NextResponse.json(

@@ -17,6 +17,7 @@ import {
   MapPinIcon as MapPin,
 } from '@phosphor-icons/react'
 import type { ServiceItem, BusinessInfo } from '@/types/landing'
+import { DEFAULT_MIN_LEAD_TIME_MINUTES, formatLeadTimeLabel } from '@/lib/availability'
 import { LoyaltyCard } from '@/components/loyalty/LoyaltyCard'
 
 export interface BarberItem {
@@ -31,6 +32,7 @@ interface BookingWizardProps {
   barbers: BarberItem[]
   businessInfo?: BusinessInfo | null
   initialServiceId?: string | null
+  minLeadTimeMinutes?: number
 }
 
 type WizardStep = 'service' | 'datetime' | 'details' | 'confirm'
@@ -40,6 +42,7 @@ export function BookingWizard({
   barbers,
   businessInfo,
   initialServiceId,
+  minLeadTimeMinutes = DEFAULT_MIN_LEAD_TIME_MINUTES,
 }: BookingWizardProps) {
   // 1. Wizard State
   const [currentStep, setCurrentStep] = useState<WizardStep>('service')
@@ -80,6 +83,7 @@ export function BookingWizard({
   const [clientEmail, setClientEmail] = useState('')
   const [clientPhone, setClientPhone] = useState('')
   const [clientNotes, setClientNotes] = useState('')
+  const [privacyAccepted, setPrivacyAccepted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
 
@@ -197,6 +201,11 @@ export function BookingWizard({
       return
     }
 
+    if (!privacyAccepted) {
+      setFormError('Debes aceptar la Política de Privacidad para confirmar tu cita.')
+      return
+    }
+
     try {
       setSubmitting(true)
       const res = await fetch('/api/appointments', {
@@ -211,6 +220,7 @@ export function BookingWizard({
           clientEmail: clientEmail.trim(),
           clientPhone: clientPhone.trim(),
           notes: clientNotes.trim() || undefined,
+          privacyAccepted,
         }),
       })
 
@@ -661,10 +671,24 @@ export function BookingWizard({
                     })}
                   </div>
                 ) : (
-                  <div className="py-12 text-center text-xs text-atelier-secondary/70 font-light space-y-1">
+                  <div className="py-12 text-center text-xs text-atelier-secondary/70 font-light space-y-1.5">
                     <p>No hay turnos disponibles para esta fecha.</p>
+                    {minLeadTimeMinutes > 0 && (
+                      <p className="text-[11px] text-atelier-secondary/60">
+                        Las citas requieren al menos {formatLeadTimeLabel(minLeadTimeMinutes)} de anticipación.
+                      </p>
+                    )}
                     <p className="text-atelier-gold/80">Por favor selecciona otro día en el calendario.</p>
                   </div>
+                )}
+
+                {availableSlots.length > 0 && minLeadTimeMinutes > 0 && (
+                  <p className="pt-4 text-[11px] text-atelier-secondary/60 font-light flex items-center gap-1.5">
+                    <Clock size={13} className="text-atelier-gold shrink-0" />
+                    <span>
+                      Reserva con al menos {formatLeadTimeLabel(minLeadTimeMinutes)} de anticipación.
+                    </span>
+                  </p>
                 )}
               </div>
 
@@ -789,7 +813,29 @@ export function BookingWizard({
                 />
               </div>
 
-              <div className="pt-4 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
+              <label className="flex items-start gap-3 pt-1 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  required
+                  checked={privacyAccepted}
+                  onChange={(e) => setPrivacyAccepted(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 rounded-sm border border-atelier-border bg-atelier-surface-lowest accent-atelier-gold cursor-pointer shrink-0"
+                />
+                <span className="text-xs text-atelier-secondary/90 font-light leading-relaxed">
+                  He leído y acepto la{' '}
+                  <Link
+                    href="/privacidad"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-atelier-gold hover:underline underline-offset-2 font-medium cursor-pointer"
+                  >
+                    Política de Privacidad
+                  </Link>{' '}
+                  para el tratamiento de mis datos de reserva. *
+                </span>
+              </label>
+
+              <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
                 <button
                   type="button"
                   disabled={submitting}
@@ -800,7 +846,7 @@ export function BookingWizard({
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || !privacyAccepted}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-bold text-xs tracking-wider uppercase transition-colors rounded-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
                   {submitting ? (

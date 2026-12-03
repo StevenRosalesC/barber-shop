@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { buildBookingMetadata, getBusinessInfo } from '@/lib/seo'
+import { getBookingMinLeadTimeMinutes } from '@/lib/availability'
 import { Navbar } from '@/components/landing/Navbar'
 import { Footer } from '@/components/landing/Footer'
 import { BookingWizard } from '@/components/booking/BookingWizard'
@@ -86,6 +87,7 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
           barbers={activeBarbers}
           businessInfo={businessInfo}
           initialServiceId={preselectedServiceId}
+          minLeadTimeMinutes={getBookingMinLeadTimeMinutes()}
         />
       </main>
 

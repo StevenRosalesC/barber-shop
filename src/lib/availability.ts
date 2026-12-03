@@ -1,4 +1,56 @@
 export const DEFAULT_BUSINESS_TIMEZONE = 'America/Guayaquil'
+export const DEFAULT_MIN_LEAD_TIME_MINUTES = 120 // 2 hours minimum advance notice
+
+/**
+ * Reads the minimum booking advance notice (in minutes) from environment variables.
+ * Supports BOOKING_MIN_LEAD_TIME_MINUTES (e.g. 120) or BOOKING_MIN_LEAD_TIME_HOURS (e.g. 2),
+ * falling back to 120 minutes (2 hours) if unset or invalid.
+ */
+export function getBookingMinLeadTimeMinutes(): number {
+  const rawMinutes =
+    process.env.BOOKING_MIN_LEAD_TIME_MINUTES ??
+    process.env.NEXT_PUBLIC_BOOKING_MIN_LEAD_TIME_MINUTES
+
+  if (rawMinutes !== undefined && rawMinutes.trim() !== '') {
+    const parsed = Number(rawMinutes)
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      return Math.floor(parsed)
+    }
+    return DEFAULT_MIN_LEAD_TIME_MINUTES
+  }
+
+  const rawHours =
+    process.env.BOOKING_MIN_LEAD_TIME_HOURS ??
+    process.env.NEXT_PUBLIC_BOOKING_MIN_LEAD_TIME_HOURS
+
+  if (rawHours !== undefined && rawHours.trim() !== '') {
+    const parsed = Number(rawHours)
+    if (Number.isFinite(parsed) && parsed >= 0) {
+      return Math.floor(parsed * 60)
+    }
+  }
+
+  return DEFAULT_MIN_LEAD_TIME_MINUTES
+}
+
+/**
+ * Formats a lead time in minutes into a concise Spanish human-readable string (e.g. "2 horas").
+ */
+export function formatLeadTimeLabel(minutes: number): string {
+  const safeMinutes = Math.max(0, Math.floor(minutes))
+  if (safeMinutes === 0) return 'sin anticipación mínima'
+
+  const hours = Math.floor(safeMinutes / 60)
+  const mins = safeMinutes % 60
+
+  if (hours > 0 && mins === 0) {
+    return hours === 1 ? '1 hora' : `${hours} horas`
+  }
+  if (hours > 0 && mins > 0) {
+    return `${hours === 1 ? '1 hora' : `${hours} horas`} y ${mins} min`
+  }
+  return `${mins} minutos`
+}
 
 export type DayOfWeek = 'sunday' | 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday'
 
@@ -22,6 +74,8 @@ export interface CalculateAvailableSlotsParams {
   daysOffDates?: string[] // List of dates ("YYYY-MM-DD") where barber is on leave
   existingAppointments?: ExistingAppointment[]
   slotInterval?: number // Interval in minutes between starting slots (defaults to 15)
+  now?: Date // Reference instant for filtering past slots (defaults to current time)
+  minLeadTimeMinutes?: number // Minimum notice before slot start (defaults to 120 minutes / 2 hours)
 }
 
 /**
@@ -111,6 +165,8 @@ export function getDayOfWeekFromDateString(dateStr: string): DayOfWeek {
 
 /**
  * Pure and deterministic calculation of available booking slots in the business timezone.
+ * Automatically filters out slots in the past (or within minLeadTimeMinutes of `now`)
+ * and compares exact UTC timestamps against existing appointments to prevent cross-day leaks.
  *
  * @returns Array of available start times in "HH:MM" format, e.g. ["09:00", "09:45", "10:30"]
  */
@@ -122,6 +178,8 @@ export function calculateAvailableSlots({
   daysOffDates = [],
   existingAppointments = [],
   slotInterval,
+  now = new Date(),
+  minLeadTimeMinutes = getBookingMinLeadTimeMinutes(),
 }: CalculateAvailableSlotsParams): string[] {
   // 1. If date matches a scheduled day off or vacation, return no slots
   if (daysOffDates.includes(date)) {
@@ -142,45 +200,51 @@ export function calculateAvailableSlots({
   const workStartMinutes = timeStringToMinutes(scheduleForDay.start)
   const workEndMinutes = timeStringToMinutes(scheduleForDay.end)
 
-  if (workEndMinutes <= workStartMinutes) {
+  if (workEndMinutes <= workStartMinutes || serviceDuration <= 0) {
     return []
   }
 
-  // 4. Normalize UTC appointments into minute ranges [start, end] in the business timezone
-  const busyRanges: Array<{ start: number; end: number }> = existingAppointments
+  // 4. Normalize existing appointments into exact UTC millisecond intervals
+  const busyIntervals: Array<{ startMs: number; endMs: number }> = existingAppointments
     .map((app) => {
-      const startD = typeof app.startTime === 'string' ? new Date(app.startTime) : app.startTime
-      const endD = typeof app.endTime === 'string' ? new Date(app.endTime) : app.endTime
-
-      const startParts = getZonedTimeParts(startD, timeZone)
-      const endParts = getZonedTimeParts(endD, timeZone)
-
-      const startMinutes = startParts.hour * 60 + startParts.minute
-      const endMinutes = endParts.hour * 60 + endParts.minute
-
-      return {
-        start: startMinutes,
-        end: endMinutes,
-      }
+      const startMs = (typeof app.startTime === 'string' ? new Date(app.startTime) : app.startTime).getTime()
+      const endMs = (typeof app.endTime === 'string' ? new Date(app.endTime) : app.endTime).getTime()
+      return { startMs, endMs }
     })
-    .sort((a, b) => a.start - b.start)
+    .filter((b) => Number.isFinite(b.startMs) && Number.isFinite(b.endMs) && b.endMs > b.startMs)
 
-  // 5. Determine slot step interval (defaults to 15 minutes)
-  const step = slotInterval || 15
-  const availableSlots: string[] = []
+  // 5. Earliest allowed booking start timestamp (now + lead time)
+  const safeLeadMinutes = Math.max(0, minLeadTimeMinutes)
+  const earliestAllowedMs = now.getTime() + safeLeadMinutes * 60 * 1000
+
+  // Short-circuit if the entire working day has already ended
+  const workEndUtcMs = zonedTimeToUtc(date, minutesToTimeString(workEndMinutes), timeZone).getTime()
+  if (workEndUtcMs <= earliestAllowedMs) {
+    return []
+  }
 
   // 6. Evaluate each candidate slot
-  for (let current = workStartMinutes; current + serviceDuration <= workEndMinutes; current += step) {
-    const slotStart = current
-    const slotEnd = current + serviceDuration
+  const step = slotInterval || 15
+  const durationMs = serviceDuration * 60 * 1000
+  const availableSlots: string[] = []
 
-    // Check overlap with existing appointments: slotStart < busy.end && slotEnd > busy.start
-    const hasConflict = busyRanges.some((busy) => {
-      return slotStart < busy.end && slotEnd > busy.start
+  for (let current = workStartMinutes; current + serviceDuration <= workEndMinutes; current += step) {
+    const slotTimeStr = minutesToTimeString(current)
+    const slotStartMs = zonedTimeToUtc(date, slotTimeStr, timeZone).getTime()
+    const slotEndMs = slotStartMs + durationMs
+
+    // Skip slots in the past or inside the minimum lead-time window
+    if (slotStartMs < earliestAllowedMs) {
+      continue
+    }
+
+    // Check overlap with existing appointments using exact UTC intervals
+    const hasConflict = busyIntervals.some((busy) => {
+      return slotStartMs < busy.endMs && slotEndMs > busy.startMs
     })
 
     if (!hasConflict) {
-      availableSlots.push(minutesToTimeString(slotStart))
+      availableSlots.push(slotTimeStr)
     }
   }
 
