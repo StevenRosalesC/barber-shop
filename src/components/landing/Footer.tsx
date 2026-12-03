@@ -129,9 +129,9 @@ export function Footer({ businessInfo, isBookingPage = false }: FooterProps) {
               Políticas de cancelación
             </a>
             <span>·</span>
-            <a href="/#faq" className="hover:text-atelier-gold transition-colors cursor-pointer">
+            <Link href="/privacidad" className="hover:text-atelier-gold transition-colors cursor-pointer">
               Privacidad
-            </a>
+            </Link>
             <span>·</span>
             <Link href="/admin" className="hover:text-atelier-gold transition-colors cursor-pointer">
               Administración
