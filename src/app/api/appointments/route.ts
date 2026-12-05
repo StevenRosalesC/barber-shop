@@ -4,6 +4,16 @@ import { NextRequest, NextResponse } from 'next/server'
 import { calculateAvailableSlots, zonedTimeToUtc, DEFAULT_BUSINESS_TIMEZONE } from '@/lib/availability'
 import { sendBookingEmails } from '@/lib/email'
 import { generateLoyaltyToken, getLoyaltyCardUrl, getLoyaltyConfig } from '@/lib/loyalty'
+import {
+  checkRateLimit,
+  createVerifiedEmailCookieValue,
+  getClientIp,
+  getVerifiedEmailCookieOptions,
+  normalizeEmail,
+  VERIFIED_EMAIL_COOKIE_NAME,
+  verifyBookingOtp,
+  verifyEmailCookieValue,
+} from '@/lib/bookingAuth'
 import type { BusinessInfo } from '@/types/landing'
 
 const BUSINESS_TIMEZONE = process.env.NEXT_PUBLIC_BUSINESS_TIMEZONE || DEFAULT_BUSINESS_TIMEZONE
@@ -68,6 +78,22 @@ async function checkBarberAvailability(
 
 export async function POST(req: NextRequest) {
   try {
+    const ip = getClientIp(req.headers)
+    const rate = checkRateLimit({
+      key: `appointments-create:${ip}`,
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    })
+
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: `Demasiadas solicitudes desde tu conexión. Intenta nuevamente en ${rate.retryAfterSeconds} segundos.`,
+        },
+        { status: 429, headers: { 'Cache-Control': 'no-store' } },
+      )
+    }
+
     const body = await req.json()
     const {
       serviceId,
@@ -79,6 +105,7 @@ export async function POST(req: NextRequest) {
       clientPhone,
       notes,
       privacyAccepted,
+      otpCode,
     } = body
 
     // 1. Validation
@@ -96,12 +123,66 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    const normalizedEmail = normalizeEmail(String(clientEmail))
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return NextResponse.json({ error: 'Ingresa un correo electrónico válido.' }, { status: 400 })
+    }
+
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
       return NextResponse.json({ error: 'La fecha debe tener formato YYYY-MM-DD.' }, { status: 400 })
     }
 
     if (!/^\d{2}:\d{2}$/.test(time)) {
       return NextResponse.json({ error: 'La hora debe tener formato HH:MM.' }, { status: 400 })
+    }
+
+    // 1b. Verify email ownership via signed device cookie or 6-digit OTP code
+    const cookieVal = req.cookies.get(VERIFIED_EMAIL_COOKIE_NAME)?.value
+    const cookieEmail = verifyEmailCookieValue(cookieVal)
+    let verifiedViaOtp = false
+
+    if (cookieEmail !== normalizedEmail) {
+      if (typeof otpCode !== 'string' || !otpCode.trim()) {
+        return NextResponse.json(
+          {
+            error: 'Verifica tu correo con el código de 6 dígitos para confirmar tu reserva.',
+            requiresVerification: true,
+          },
+          { status: 403, headers: { 'Cache-Control': 'no-store' } },
+        )
+      }
+
+      const otpResult = verifyBookingOtp(normalizedEmail, otpCode)
+      if (!otpResult.ok) {
+        const otpErrorMsg =
+          otpResult.reason === 'expired'
+            ? 'El código de verificación expiró. Solicita uno nuevo.'
+            : otpResult.reason === 'locked'
+            ? 'Superaste el máximo de intentos. Solicita un nuevo código.'
+            : 'El código de verificación es incorrecto.'
+
+        return NextResponse.json(
+          {
+            error: otpErrorMsg,
+            requiresVerification: true,
+            reason: otpResult.reason,
+          },
+          { status: 403, headers: { 'Cache-Control': 'no-store' } },
+        )
+      }
+
+      verifiedViaOtp = true
+    }
+
+    const attachVerifiedCookie = (response: NextResponse) => {
+      if (verifiedViaOtp) {
+        response.cookies.set(
+          VERIFIED_EMAIL_COOKIE_NAME,
+          createVerifiedEmailCookieValue(normalizedEmail),
+          getVerifiedEmailCookieOptions(),
+        )
+      }
+      return response
     }
 
     const payloadConfig = await config
@@ -139,9 +220,11 @@ export async function POST(req: NextRequest) {
       )
 
       if (!isAvailable) {
-        return NextResponse.json(
-          { error: 'El horario seleccionado ya no está disponible con este barbero. Por favor elige otro horario.' },
-          { status: 409 }
+        return attachVerifiedCookie(
+          NextResponse.json(
+            { error: 'El horario seleccionado ya no está disponible con este barbero. Por favor elige otro horario.' },
+            { status: 409, headers: { 'Cache-Control': 'no-store' } },
+          ),
         )
       }
     } else {
@@ -173,9 +256,11 @@ export async function POST(req: NextRequest) {
       }
 
       if (!targetBarber) {
-        return NextResponse.json(
-          { error: 'No hay barberos disponibles en el horario seleccionado. Por favor elige otro horario.' },
-          { status: 409 }
+        return attachVerifiedCookie(
+          NextResponse.json(
+            { error: 'No hay barberos disponibles en el horario seleccionado. Por favor elige otro horario.' },
+            { status: 409, headers: { 'Cache-Control': 'no-store' } },
+          ),
         )
       }
     }
@@ -295,39 +380,41 @@ export async function POST(req: NextRequest) {
         : undefined,
     }).catch((err) => console.error('Error dispatching booking emails:', err))
 
-    return NextResponse.json(
-      {
-        success: true,
-        appointment: {
-          id: appointmentDoc.id,
-          service: {
-            id: service.id,
-            name: service.name,
-            price: service.price,
-            duration: service.duration,
+    return attachVerifiedCookie(
+      NextResponse.json(
+        {
+          success: true,
+          appointment: {
+            id: appointmentDoc.id,
+            service: {
+              id: service.id,
+              name: service.name,
+              price: service.price,
+              duration: service.duration,
+            },
+            barber: {
+              id: targetBarber.id,
+              name: targetBarber.name,
+            },
+            client: {
+              id: clientDoc.id,
+              name: clientDoc.name,
+              email: clientDoc.email,
+              phone: clientDoc.phone,
+            },
+            date,
+            time,
+            startTime: appointmentDoc.startTime,
+            endTime: appointmentDoc.endTime,
+            loyalty: loyaltyPayload,
           },
-          barber: {
-            id: targetBarber.id,
-            name: targetBarber.name,
-          },
-          client: {
-            id: clientDoc.id,
-            name: clientDoc.name,
-            email: clientDoc.email,
-            phone: clientDoc.phone,
-          },
-          date,
-          time,
-          startTime: appointmentDoc.startTime,
-          endTime: appointmentDoc.endTime,
-          loyalty: loyaltyPayload,
         },
-      },
-      {
-        headers: {
-          'Cache-Control': 'no-store',
+        {
+          headers: {
+            'Cache-Control': 'no-store',
+          },
         },
-      },
+      ),
     )
   } catch (error: any) {
     console.error('Error creating appointment:', error)

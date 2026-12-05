@@ -1,3 +1,12 @@
+function getDefaultPrivacyUrl(): string {
+  const raw =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    (process.env.DOMAIN ? `https://${process.env.DOMAIN}` : '') ||
+    'http://localhost:3000'
+  const normalized = raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`
+  return `${normalized.replace(/\/+$/, '')}/privacidad`
+}
+
 export interface SendAppointmentEmailParams {
   payload: any
   brandName?: string
@@ -132,7 +141,8 @@ export async function sendBookingEmails(params: SendAppointmentEmailParams): Pro
             </div>
             <div class="footer">
               ${brandName} — Santuario de corte y afeitado tradicional.<br>
-              Si necesitas cancelar o reprogramar, por favor avísanos con al menos 2 horas de anticipación.
+              Si necesitas cancelar o reprogramar, por favor avísanos con al menos 2 horas de anticipación.<br>
+              <a href="${getDefaultPrivacyUrl()}" target="_blank" style="color:#d49b42;text-decoration:underline;display:inline-block;margin-top:8px;">Política de Privacidad</a>
             </div>
           </div>
         </body>
@@ -427,7 +437,8 @@ export function buildVisitCompletedEmailHtml(
         <tr>
           <td style="padding:18px 26px 24px;font-size:12px;color:#706862;text-align:center;border-top:1px solid #201f22;line-height:1.5;">
             ${safeBrand} &mdash; Gracias por confiar en nosotros.<br>
-            Guarda el enlace de tu tarjeta de fidelidad para consultar tus sellos cuando quieras.
+            Guarda el enlace de tu tarjeta de fidelidad para consultar tus sellos cuando quieras.<br>
+            <a href="${getDefaultPrivacyUrl()}" target="_blank" style="color:#d49b42;text-decoration:underline;display:inline-block;margin-top:8px;">Pol&#237;tica de Privacidad</a>
           </td>
         </tr>
       </table>
@@ -457,4 +468,78 @@ export async function sendVisitCompletedEmail(params: SendVisitCompletedEmailPar
   } catch (err) {
     console.error('Failed to send visit completed email to client:', err)
   }
+}
+
+export interface SendBookingOtpEmailParams {
+  payload: any
+  brandName?: string
+  clientEmail: string
+  code: string
+  expiresInMinutes?: number
+}
+
+/**
+ * Build email-client-safe HTML for the 6-digit booking email verification code.
+ */
+export function buildBookingOtpEmailHtml(params: {
+  brandName?: string
+  code: string
+  expiresInMinutes?: number
+}): string {
+  const { brandName = 'Barbershop', code, expiresInMinutes = 10 } = params
+  const safeBrand = escapeHtml(brandName)
+  const safeCode = escapeHtml(code)
+
+  return `
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="margin:0;padding:24px 14px;background-color:#0e0e10;color:#e5e1e4;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:500px;margin:0 auto;background-color:#131315;border:1px solid #2b2926;border-radius:6px;overflow:hidden;">
+        <tr>
+          <td style="padding:28px 26px 18px;border-bottom:1px solid #201f22;">
+            <span style="display:inline-block;padding:4px 10px;background-color:#2b2012;color:#d49b42;font-size:10px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border-radius:2px;">
+              Verificaci&#243;n de Correo
+            </span>
+            <h1 style="font-size:20px;font-weight:700;color:#ffffff;margin:14px 0 8px;">
+              Tu c&#243;digo de confirmaci&#243;n
+            </h1>
+            <p style="font-size:13px;color:#b9c8de;line-height:1.55;margin:0;">
+              Ingresa el siguiente c&#243;digo en <strong style="color:#ffffff;">${safeBrand}</strong> para confirmar tu reserva y vincular tu tarjeta de fidelidad en este dispositivo.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td align="center" style="padding:26px;">
+            <div style="display:inline-block;padding:16px 32px;background-color:#1c1b1d;border:1px solid #d49b42;border-radius:6px;font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;font-size:32px;font-weight:800;letter-spacing:0.28em;color:#d49b42;">
+              ${safeCode}
+            </div>
+            <p style="font-size:12px;color:#8d96a5;margin:16px 0 0;line-height:1.5;">
+              Este c&#243;digo caduca en <strong style="color:#ffffff;">${expiresInMinutes} minutos</strong> y solo puede utilizarse una vez.
+            </p>
+          </td>
+        </tr>
+        <tr>
+          <td style="padding:16px 26px 22px;font-size:11px;color:#706862;text-align:center;border-top:1px solid #201f22;line-height:1.5;">
+            Si no solicitaste una reserva en ${safeBrand}, puedes ignorar este mensaje.<br>
+            <a href="${getDefaultPrivacyUrl()}" target="_blank" style="color:#d49b42;text-decoration:underline;display:inline-block;margin-top:6px;">Pol&#237;tica de Privacidad</a>
+          </td>
+        </tr>
+      </table>
+    </body>
+    </html>
+  `
+}
+
+export async function sendBookingOtpEmail(params: SendBookingOtpEmailParams): Promise<void> {
+  const { payload, brandName = 'Barbershop', clientEmail, code, expiresInMinutes = 10 } = params
+
+  await payload.sendEmail({
+    to: clientEmail.trim(),
+    subject: `${code} es tu código de verificación — ${brandName}`,
+    html: buildBookingOtpEmailHtml({ brandName, code, expiresInMinutes }),
+  })
 }

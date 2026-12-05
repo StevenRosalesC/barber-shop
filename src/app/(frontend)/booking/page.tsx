@@ -1,9 +1,11 @@
 import React from 'react'
+import { cookies } from 'next/headers'
 import type { Metadata } from 'next'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { buildBookingMetadata, getBusinessInfo } from '@/lib/seo'
 import { getBookingMinLeadTimeMinutes } from '@/lib/availability'
+import { VERIFIED_EMAIL_COOKIE_NAME, verifyEmailCookieValue } from '@/lib/bookingAuth'
 import { Navbar } from '@/components/landing/Navbar'
 import { Footer } from '@/components/landing/Footer'
 import { BookingWizard } from '@/components/booking/BookingWizard'
@@ -31,11 +33,18 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
 
   let activeServices: ServiceItem[] = []
   let activeBarbers: any[] = []
+  let initialVerifiedEmail: string | null = null
+  let initialClientName: string | null = null
+  let initialClientPhone: string | null = null
   const businessInfo = await getBusinessInfo()
 
   try {
-    // 1. Fetch active services and barbers in parallel
-    const [servicesDocs, barbersDocs] = await Promise.all([
+    const cookieStore = await cookies()
+    const verifiedEmailCookie = cookieStore.get(VERIFIED_EMAIL_COOKIE_NAME)?.value
+    initialVerifiedEmail = verifyEmailCookieValue(verifiedEmailCookie)
+
+    // 1. Fetch active services, barbers, and (if device verified) returning client profile
+    const [servicesDocs, barbersDocs, clientRes] = await Promise.all([
       payload.find({
         collection: 'services',
         where: {
@@ -51,7 +60,23 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
         },
         limit: 10,
       }),
+      initialVerifiedEmail
+        ? payload.find({
+            collection: 'clients',
+            where: {
+              email: { equals: initialVerifiedEmail },
+            },
+            limit: 1,
+            overrideAccess: true,
+          })
+        : Promise.resolve(null),
     ])
+
+    const verifiedClient = clientRes?.docs?.[0]
+    if (verifiedClient) {
+      initialClientName = verifiedClient.name || null
+      initialClientPhone = verifiedClient.phone || null
+    }
 
     activeServices = (servicesDocs.docs || []).map((doc: any) => ({
       id: doc.id,
@@ -88,6 +113,9 @@ export default async function BookingPage({ searchParams }: BookingPageProps) {
           businessInfo={businessInfo}
           initialServiceId={preselectedServiceId}
           minLeadTimeMinutes={getBookingMinLeadTimeMinutes()}
+          initialVerifiedEmail={initialVerifiedEmail}
+          initialClientName={initialClientName}
+          initialClientPhone={initialClientPhone}
         />
       </main>
 

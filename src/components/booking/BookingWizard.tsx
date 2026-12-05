@@ -33,6 +33,9 @@ interface BookingWizardProps {
   businessInfo?: BusinessInfo | null
   initialServiceId?: string | null
   minLeadTimeMinutes?: number
+  initialVerifiedEmail?: string | null
+  initialClientName?: string | null
+  initialClientPhone?: string | null
 }
 
 type WizardStep = 'service' | 'datetime' | 'details' | 'confirm'
@@ -43,6 +46,9 @@ export function BookingWizard({
   businessInfo,
   initialServiceId,
   minLeadTimeMinutes = DEFAULT_MIN_LEAD_TIME_MINUTES,
+  initialVerifiedEmail = null,
+  initialClientName = null,
+  initialClientPhone = null,
 }: BookingWizardProps) {
   // 1. Wizard State
   const [currentStep, setCurrentStep] = useState<WizardStep>('service')
@@ -79,13 +85,33 @@ export function BookingWizard({
   const [calendarYear, setCalendarYear] = useState(() => new Date().getFullYear())
 
   // Client Details Form State
-  const [clientName, setClientName] = useState('')
-  const [clientEmail, setClientEmail] = useState('')
-  const [clientPhone, setClientPhone] = useState('')
+  const [clientName, setClientName] = useState(initialClientName || '')
+  const [clientEmail, setClientEmail] = useState(initialVerifiedEmail || '')
+  const [clientPhone, setClientPhone] = useState(initialClientPhone || '')
   const [clientNotes, setClientNotes] = useState('')
   const [privacyAccepted, setPrivacyAccepted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+
+  // Email OTP Verification State (Trusted device cookie remembers verified email)
+  const [verifiedEmail, setVerifiedEmail] = useState<string | null>(
+    initialVerifiedEmail ? initialVerifiedEmail.trim().toLowerCase() : null,
+  )
+  const [otpSent, setOtpSent] = useState(false)
+  const [otpCode, setOtpCode] = useState('')
+  const [sendingOtp, setSendingOtp] = useState(false)
+  const [otpCooldown, setOtpCooldown] = useState(0)
+
+  const normalizedInputEmail = clientEmail.trim().toLowerCase()
+  const isEmailVerified = Boolean(verifiedEmail && verifiedEmail === normalizedInputEmail)
+
+  useEffect(() => {
+    if (otpCooldown <= 0) return
+    const timer = setInterval(() => {
+      setOtpCooldown((prev) => (prev <= 1 ? 0 : prev - 1))
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [otpCooldown])
 
   // Confirmed Appointment Result
   const [confirmedAppointment, setConfirmedAppointment] = useState<any>(null)
@@ -186,6 +212,50 @@ export function BookingWizard({
     }
   }
 
+  // Request 6-digit email verification code
+  const requestOtpCode = async (): Promise<boolean> => {
+    setFormError(null)
+    const email = clientEmail.trim().toLowerCase()
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormError('Ingresa un correo electrónico válido.')
+      return false
+    }
+
+    try {
+      setSendingOtp(true)
+      const res = await fetch('/api/booking/otp/request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email }),
+      })
+      const data = await res.json()
+
+      if (!res.ok) {
+        if (typeof data.retryAfterSeconds === 'number' && data.retryAfterSeconds > 0) {
+          setOtpCooldown(data.retryAfterSeconds)
+        }
+        throw new Error(data.error || 'No se pudo enviar el código de verificación.')
+      }
+
+      if (data.alreadyVerified) {
+        setVerifiedEmail(email)
+        setOtpSent(false)
+        setOtpCode('')
+        return true
+      }
+
+      setOtpSent(true)
+      setOtpCode('')
+      setOtpCooldown(typeof data.cooldownSeconds === 'number' ? data.cooldownSeconds : 60)
+      return false
+    } catch (err: any) {
+      setFormError(err.message || 'No se pudo enviar el código de verificación.')
+      return false
+    } finally {
+      setSendingOtp(false)
+    }
+  }
+
   // Handle Form Submission
   const handleConfirmBooking = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -206,6 +276,20 @@ export function BookingWizard({
       return
     }
 
+    // Step 3a: If device is not yet verified for this email, send 6-digit OTP first
+    if (!isEmailVerified && !otpSent) {
+      const alreadyVerifiedOnServer = await requestOtpCode()
+      if (!alreadyVerifiedOnServer) {
+        return
+      }
+    }
+
+    // Step 3b: If OTP box is open, ensure a 6-digit code was entered
+    if (!isEmailVerified && otpSent && !/^\d{6}$/.test(otpCode.trim())) {
+      setFormError('Ingresa el código de 6 dígitos que enviamos a tu correo.')
+      return
+    }
+
     try {
       setSubmitting(true)
       const res = await fetch('/api/appointments', {
@@ -221,6 +305,7 @@ export function BookingWizard({
           clientPhone: clientPhone.trim(),
           notes: clientNotes.trim() || undefined,
           privacyAccepted,
+          otpCode: !isEmailVerified ? otpCode.trim() : undefined,
         }),
       })
 
@@ -229,10 +314,24 @@ export function BookingWizard({
       if (!res.ok) {
         if (res.status === 409) {
           setSelectedTime('')
+          if (otpSent) {
+            setVerifiedEmail(clientEmail.trim().toLowerCase())
+            setOtpSent(false)
+            setOtpCode('')
+          }
+        }
+        if (res.status === 403 && data.requiresVerification) {
+          setVerifiedEmail(null)
+          if (data.reason === 'expired' || data.reason === 'locked') {
+            setOtpCode('')
+          }
         }
         throw new Error(data.error || 'Error al procesar la cita.')
       }
 
+      setVerifiedEmail(clientEmail.trim().toLowerCase())
+      setOtpSent(false)
+      setOtpCode('')
       setConfirmedAppointment(data.appointment)
       setCurrentStep('confirm')
     } catch (err: any) {
@@ -765,14 +864,26 @@ export function BookingWizard({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium uppercase tracking-wider text-atelier-secondary block">
-                    Correo Electrónico *
-                  </label>
+                  <div className="flex items-center justify-between gap-2">
+                    <label className="text-xs font-medium uppercase tracking-wider text-atelier-secondary block">
+                      Correo Electrónico *
+                    </label>
+                    {isEmailVerified && (
+                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-atelier-gold">
+                        <CheckCircle size={12} weight="fill" />
+                        <span>Verificado</span>
+                      </span>
+                    )}
+                  </div>
                   <input
                     type="email"
                     required
                     value={clientEmail}
-                    onChange={(e) => setClientEmail(e.target.value)}
+                    onChange={(e) => {
+                      setClientEmail(e.target.value)
+                      setOtpSent(false)
+                      setOtpCode('')
+                    }}
                     placeholder="carlos@ejemplo.com"
                     autoCapitalize="none"
                     autoCorrect="off"
@@ -835,10 +946,66 @@ export function BookingWizard({
                 </span>
               </label>
 
+              {/* 6-Digit Email Verification Box (Only shown on unverified devices) */}
+              <AnimatePresence initial={false}>
+                {!isEmailVerified && otpSent && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, height: 0 }}
+                    animate={{ opacity: 1, y: 0, height: 'auto' }}
+                    exit={{ opacity: 0, y: -6, height: 0 }}
+                    transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+                    className="overflow-hidden"
+                  >
+                    <div className="p-4 sm:p-5 rounded-sm bg-atelier-surface-lowest border border-atelier-gold/50 space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="space-y-1">
+                          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-atelier-gold">
+                            <EnvelopeSimple size={14} weight="bold" />
+                            <span>Verifica tu correo</span>
+                          </span>
+                          <p className="text-xs text-atelier-secondary font-light leading-relaxed">
+                            Enviamos un código de 6 dígitos a{' '}
+                            <strong className="text-atelier-text font-medium">{clientEmail.trim()}</strong>.
+                            Solo te lo pediremos esta vez en este dispositivo.
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                        <input
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          pattern="[0-9]*"
+                          maxLength={6}
+                          value={otpCode}
+                          onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                          placeholder="000000"
+                          aria-label="Código de verificación de 6 dígitos"
+                          className="w-full sm:w-44 bg-atelier-surface-low border border-atelier-gold/60 p-3 text-center font-mono text-lg tracking-[0.35em] text-atelier-gold focus:outline-none focus:border-atelier-gold rounded-sm"
+                        />
+                        <button
+                          type="button"
+                          disabled={sendingOtp || otpCooldown > 0}
+                          onClick={requestOtpCode}
+                          className="text-xs text-atelier-secondary hover:text-atelier-gold transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed py-1 text-left sm:text-center"
+                        >
+                          {sendingOtp
+                            ? 'Enviando...'
+                            : otpCooldown > 0
+                            ? `Reenviar código en ${otpCooldown}s`
+                            : 'Reenviar código'}
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div className="pt-3 flex flex-col-reverse sm:flex-row items-center justify-between gap-3">
                 <button
                   type="button"
-                  disabled={submitting}
+                  disabled={submitting || sendingOtp}
                   onClick={() => setCurrentStep('datetime')}
                   className="w-full sm:w-auto text-xs text-atelier-secondary hover:text-atelier-text transition-colors py-2 text-center cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                 >
@@ -846,13 +1013,23 @@ export function BookingWizard({
                 </button>
                 <button
                   type="submit"
-                  disabled={submitting || !privacyAccepted}
+                  disabled={submitting || sendingOtp || !privacyAccepted}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 bg-atelier-gold hover:bg-atelier-gold-hover text-stone-950 font-bold text-xs tracking-wider uppercase transition-colors rounded-sm cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed active:scale-[0.98]"
                 >
-                  {submitting ? (
+                  {submitting || sendingOtp ? (
                     <>
                       <div className="w-4 h-4 border-2 border-stone-950 border-t-transparent rounded-full animate-spin" />
-                      <span>Confirmando...</span>
+                      <span>{sendingOtp ? 'Enviando código...' : 'Confirmando...'}</span>
+                    </>
+                  ) : !isEmailVerified && !otpSent ? (
+                    <>
+                      <span>Enviar código y continuar</span>
+                      <EnvelopeSimple size={16} weight="bold" />
+                    </>
+                  ) : !isEmailVerified && otpSent ? (
+                    <>
+                      <span>Verificar y Confirmar Cita</span>
+                      <CheckCircle size={16} weight="bold" />
                     </>
                   ) : (
                     <>

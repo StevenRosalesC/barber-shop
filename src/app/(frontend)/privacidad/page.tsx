@@ -175,7 +175,7 @@ export default async function PrivacyPolicyPage() {
 
             <section className="space-y-3">
               <h2 className="text-base sm:text-lg font-medium text-atelier-text">
-                4. Proveedores tecnológicos y seguridad
+                4. Proveedores tecnológicos, seguridad y cookies técnicas
               </h2>
               <p>
                 Tus datos se almacenan en servidores protegidos con acceso restringido únicamente al
@@ -183,10 +183,17 @@ export default async function PrivacyPolicyPage() {
                 técnicos de infraestructura y envío de correos transaccionales bajo estrictas medidas
                 de confidencialidad.
               </p>
+              <p>
+                Para proteger tu cuenta frente a suplantaciones y correos inválidos, verificamos tu
+                correo electrónico mediante un código único de 6 dígitos al reservar por primera vez
+                desde un dispositivo. Este sitio <strong className="text-atelier-text font-medium">no utiliza cookies publicitarias ni de rastreo de terceros</strong>; únicamente emplea cookies técnicas estrictamente necesarias (una cookie segura <code className="text-xs text-atelier-gold">HttpOnly</code> válida por 90 días para recordar tu correo verificado en ese dispositivo y la cookie de sesión del personal administrativo).
+              </p>
               {loyaltyEnabled && (
                 <p>
                   El enlace a tu tarjeta digital de fidelidad utiliza un identificador aleatorio
-                  privado, no muestra tu correo ni teléfono públicamente y está excluido de la
+                  privado, no muestra tu correo ni teléfono públicamente, aplica cabeceras{' '}
+                  <code className="text-xs text-atelier-gold">no-referrer</code> y{' '}
+                  <code className="text-xs text-atelier-gold">no-store</code>, y está excluido de la
                   indexación en buscadores.
                 </p>
               )}
