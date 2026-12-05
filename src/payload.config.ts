@@ -20,12 +20,16 @@ import { Appointments } from './collections/Appointments'
 import { LandingPage } from './globals/LandingPage'
 import { BusinessInfo } from './globals/BusinessInfo'
 import { migrations } from './migrations'
+import { resolvePayloadOrigins } from './lib/payloadOrigins'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+const { serverURL, csrf, cors } = resolvePayloadOrigins()
 
 export default buildConfig({
-  serverURL: process.env.NEXT_PUBLIC_APP_URL || undefined,
+  serverURL,
+  csrf,
+  cors,
   admin: {
     user: Users.slug,
     importMap: {

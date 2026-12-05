@@ -1,4 +1,5 @@
 import type { BusinessInfo } from '@/types/landing'
+import { normalizeOrigin, resolveSiteUrl } from '@/lib/payloadOrigins'
 
 export const DEFAULT_LOYALTY_STAMPS_GOAL = 5
 export const DEFAULT_LOYALTY_REWARD_TITLE = 'Corte de cortesía gratis'
@@ -80,17 +81,7 @@ export function computeLoyaltyProgress(stamps: number, stampsGoal: number): Loya
  * Build the absolute URL for a client's loyalty card page.
  */
 export function getLoyaltyCardUrl(token: string, baseUrl?: string): string {
-  const rawBase =
-    baseUrl ||
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.DOMAIN ? `https://${process.env.DOMAIN}` : '') ||
-    'http://localhost:3000'
-
-  const withProtocol =
-    rawBase.startsWith('http://') || rawBase.startsWith('https://')
-      ? rawBase
-      : `https://${rawBase}`
-  const normalizedBase = withProtocol.replace(/\/+$/, '')
+  const normalizedBase = (baseUrl ? normalizeOrigin(baseUrl) : null) || resolveSiteUrl()
 
   return `${normalizedBase}/fidelidad/${encodeURIComponent(token)}`
 }

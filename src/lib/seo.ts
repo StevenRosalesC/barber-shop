@@ -4,6 +4,7 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { LandingPage as LandingPageType } from '@/payload-types'
 import type { BusinessInfo, FaqItem, ServiceItem } from '@/types/landing'
+import { resolveSiteUrl } from '@/lib/payloadOrigins'
 
 const DEFAULT_BRAND = 'Barbershop'
 const DEFAULT_DESCRIPTION =
@@ -13,13 +14,7 @@ const DEFAULT_DESCRIPTION =
  * Resolve the canonical site URL from environment variables without a trailing slash.
  */
 export function getSiteUrl(): string {
-  const raw =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.DOMAIN ? `https://${process.env.DOMAIN}` : '') ||
-    'http://localhost:3000'
-
-  const normalized = raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`
-  return normalized.replace(/\/+$/, '')
+  return resolveSiteUrl()
 }
 
 /**

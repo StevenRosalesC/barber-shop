@@ -1,10 +1,7 @@
+import { resolveSiteUrl } from '@/lib/payloadOrigins'
+
 function getDefaultPrivacyUrl(): string {
-  const raw =
-    process.env.NEXT_PUBLIC_APP_URL ||
-    (process.env.DOMAIN ? `https://${process.env.DOMAIN}` : '') ||
-    'http://localhost:3000'
-  const normalized = raw.startsWith('http://') || raw.startsWith('https://') ? raw : `https://${raw}`
-  return `${normalized.replace(/\/+$/, '')}/privacidad`
+  return `${resolveSiteUrl()}/privacidad`
 }
 
 export interface SendAppointmentEmailParams {
