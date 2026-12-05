@@ -12,15 +12,22 @@ import {
 describe('SEO helpers', () => {
   const originalAppUrl = process.env.NEXT_PUBLIC_APP_URL
   const originalDomain = process.env.DOMAIN
+  const originalAllowIndexing = process.env.ALLOW_INDEXING
 
   beforeEach(() => {
     process.env.NEXT_PUBLIC_APP_URL = 'https://barberia.example.com/'
     delete process.env.DOMAIN
+    delete process.env.ALLOW_INDEXING
   })
 
   afterEach(() => {
     process.env.NEXT_PUBLIC_APP_URL = originalAppUrl
     process.env.DOMAIN = originalDomain
+    if (originalAllowIndexing === undefined) {
+      delete process.env.ALLOW_INDEXING
+    } else {
+      process.env.ALLOW_INDEXING = originalAllowIndexing
+    }
   })
 
   it('normalizes site URL without trailing slash', () => {
@@ -51,6 +58,13 @@ describe('SEO helpers', () => {
     expect(meta.description).toBe('Cortes de precisión')
     expect(meta.keywords).toEqual(['barbería', 'fades', 'barba'])
     expect(meta.openGraph?.siteName).toBe('Limber Barbershop')
+    expect(meta.robots).toMatchObject({ index: false, follow: false })
+  })
+
+  it('enables search engine indexing when ALLOW_INDEXING is true', () => {
+    process.env.ALLOW_INDEXING = 'true'
+    const meta = buildBaseMetadata({ brandName: 'Limber Barbershop' })
+    expect(meta.robots).toMatchObject({ index: true, follow: true })
   })
 
   it('builds home metadata preferring explicit SEO fields and falling back to hero', () => {

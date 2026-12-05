@@ -4,11 +4,19 @@ import { getPayload } from 'payload'
 import config from '@/payload.config'
 import type { LandingPage as LandingPageType } from '@/payload-types'
 import type { BusinessInfo, FaqItem, ServiceItem } from '@/types/landing'
-import { resolveSiteUrl } from '@/lib/payloadOrigins'
+import { getRuntimeEnv, resolveSiteUrl } from '@/lib/payloadOrigins'
 
 const DEFAULT_BRAND = 'Barbershop'
 const DEFAULT_DESCRIPTION =
   'Santuario de corte y afeitado tradicional. Reserva tu turno en línea con maestros barberos.'
+
+/**
+ * Provisional kill-switch for search engine indexing while testing in production.
+ * Set `ALLOW_INDEXING=true` when ready to open the site to search engines.
+ */
+export function isIndexingAllowed(): boolean {
+  return getRuntimeEnv('ALLOW_INDEXING') === 'true'
+}
 
 /**
  * Resolve the canonical site URL from environment variables without a trailing slash.
@@ -156,16 +164,27 @@ export function buildBaseMetadata(businessInfo: BusinessInfo | null): Metadata {
       description,
       images: ogImageUrl ? [ogImageUrl] : undefined,
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        'max-image-preview': 'large',
-        'max-snippet': -1,
-      },
-    },
+    robots: isIndexingAllowed()
+      ? {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            'max-image-preview': 'large',
+            'max-snippet': -1,
+          },
+        }
+      : {
+          index: false,
+          follow: false,
+          nocache: true,
+          googleBot: {
+            index: false,
+            follow: false,
+            noimageindex: true,
+          },
+        },
   }
 }
 
