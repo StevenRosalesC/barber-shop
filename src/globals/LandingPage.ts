@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isAdmin, isPublicRead } from '@/access'
 
 export const LandingPage: GlobalConfig = {
   slug: 'landing-page',
@@ -7,8 +8,8 @@ export const LandingPage: GlobalConfig = {
     en: 'Landing Page',
   },
   access: {
-    read: () => true,
-    update: ({ req: { user } }) => Boolean(user),
+    read: isPublicRead,
+    update: isAdmin,
   },
   fields: [
     {

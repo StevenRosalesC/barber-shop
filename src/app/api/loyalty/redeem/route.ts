@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getPayload } from 'payload'
 import config from '@/payload.config'
 import { getLoyaltyConfig } from '@/lib/loyalty'
+import { hasAdminRole } from '@/access'
 import type { BusinessInfo } from '@/types/landing'
 
 export async function POST(req: NextRequest) {
@@ -11,7 +12,7 @@ export async function POST(req: NextRequest) {
 
     // Verify authenticated admin/staff session
     const { user } = await payload.auth({ headers: req.headers })
-    if (!user) {
+    if (!hasAdminRole(user as { role?: string | null } | null)) {
       return NextResponse.json(
         { error: 'Debes iniciar sesión en BarberOS para canjear recompensas.' },
         { status: 401 },

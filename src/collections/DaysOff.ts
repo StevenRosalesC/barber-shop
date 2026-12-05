@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isPublicRead } from '@/access'
 
 export const DaysOff: CollectionConfig = {
   slug: 'days-off',
@@ -17,7 +18,10 @@ export const DaysOff: CollectionConfig = {
     defaultColumns: ['barber', 'date', 'reason'],
   },
   access: {
-    read: () => true,
+    read: isPublicRead,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {

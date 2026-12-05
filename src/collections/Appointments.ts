@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin } from '@/access'
 import { generateLoyaltyToken, getLoyaltyCardUrl, getLoyaltyConfig } from '@/lib/loyalty'
 import { sendVisitCompletedEmail } from '@/lib/email'
 import { getSiteUrl } from '@/lib/seo'
@@ -21,11 +22,11 @@ export const Appointments: CollectionConfig = {
     defaultColumns: ['client', 'barber', 'service', 'startTime', 'status'],
   },
   access: {
-    // Restricted to authenticated staff; public booking and availability use validated server routes
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    // Restricted to authenticated admins; public booking and availability use validated server routes
+    read: isAdmin,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   hooks: {
     beforeChange: [

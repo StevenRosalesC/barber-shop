@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin } from '@/access'
 import { generateLoyaltyToken } from '@/lib/loyalty'
 
 export const Clients: CollectionConfig = {
@@ -18,11 +19,11 @@ export const Clients: CollectionConfig = {
     defaultColumns: ['name', 'phone', 'email', 'loyaltyStamps', 'loyaltyTotalVisits', 'createdAt'],
   },
   access: {
-    // Restricted to authenticated staff; public booking upserts run through validated server route
-    read: ({ req: { user } }) => Boolean(user),
-    create: ({ req: { user } }) => Boolean(user),
-    update: ({ req: { user } }) => Boolean(user),
-    delete: ({ req: { user } }) => Boolean(user),
+    // Restricted to authenticated admins; public booking upserts run through validated server route
+    read: isAdmin,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   hooks: {
     beforeValidate: [

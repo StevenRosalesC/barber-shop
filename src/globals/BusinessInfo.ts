@@ -1,4 +1,5 @@
 import type { GlobalConfig } from 'payload'
+import { isAdmin, isPublicRead } from '@/access'
 
 export const BusinessInfo: GlobalConfig = {
   slug: 'business-info',
@@ -7,8 +8,8 @@ export const BusinessInfo: GlobalConfig = {
     en: 'Business Info',
   },
   access: {
-    read: () => true,
-    update: ({ req: { user } }) => Boolean(user),
+    read: isPublicRead,
+    update: isAdmin,
   },
   fields: [
     {

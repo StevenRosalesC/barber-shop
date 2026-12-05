@@ -1,4 +1,5 @@
 import type { CollectionConfig } from 'payload'
+import { isAdmin, isPublicRead } from '@/access'
 
 export const Barbers: CollectionConfig = {
   slug: 'barbers',
@@ -17,7 +18,10 @@ export const Barbers: CollectionConfig = {
     defaultColumns: ['name', 'active', 'createdAt'],
   },
   access: {
-    read: () => true,
+    read: isPublicRead,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {
