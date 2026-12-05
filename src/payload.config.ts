@@ -19,11 +19,13 @@ import { DaysOff } from './collections/DaysOff'
 import { Appointments } from './collections/Appointments'
 import { LandingPage } from './globals/LandingPage'
 import { BusinessInfo } from './globals/BusinessInfo'
+import { migrations } from './migrations'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 
 export default buildConfig({
+  serverURL: process.env.NEXT_PUBLIC_APP_URL || undefined,
   admin: {
     user: Users.slug,
     importMap: {
@@ -96,6 +98,7 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
+    prodMigrations: migrations,
     pool: {
       connectionString: process.env.DATABASE_URL || '',
     },
@@ -119,19 +122,24 @@ export default buildConfig({
         },
       },
     }),
-    mcpPlugin({
-      collections: {
-        users: { enabled: true },
-        clients: { enabled: true },
-        media: { enabled: true },
-        barbers: { enabled: true },
-        services: { enabled: true },
-        'days-off': { enabled: true },
-        appointments: { enabled: true },
-      },
-      globals: {
-        'landing-page': { enabled: true },
-      },
-    }),
+    ...(process.env.NODE_ENV !== 'production'
+      ? [
+          mcpPlugin({
+            collections: {
+              users: { enabled: true },
+              clients: { enabled: true },
+              media: { enabled: true },
+              barbers: { enabled: true },
+              services: { enabled: true },
+              'days-off': { enabled: true },
+              appointments: { enabled: true },
+            },
+            globals: {
+              'landing-page': { enabled: true },
+              'business-info': { enabled: true },
+            },
+          }),
+        ]
+      : []),
   ],
 })

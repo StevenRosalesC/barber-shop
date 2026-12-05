@@ -461,6 +461,16 @@ export interface PayloadMcpApiKey {
      */
     update?: boolean | null;
   };
+  businessInfo?: {
+    /**
+     * Allow clients to find business-info global.
+     */
+    find?: boolean | null;
+    /**
+     * Allow clients to update business-info global.
+     */
+    update?: boolean | null;
+  };
   updatedAt: string;
   createdAt: string;
   enableAPIKey?: boolean | null;
@@ -766,6 +776,12 @@ export interface PayloadMcpApiKeysSelect<T extends boolean = true> {
         delete?: T;
       };
   landingPage?:
+    | T
+    | {
+        find?: T;
+        update?: T;
+      };
+  businessInfo?:
     | T
     | {
         find?: T;
