@@ -292,7 +292,7 @@ export function BookingWizard({
 
     try {
       setSubmitting(true)
-      const res = await fetch('/api/appointments', {
+      const res = await fetch('/api/booking/appointments', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

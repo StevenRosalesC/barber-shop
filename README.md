@@ -55,7 +55,7 @@ src/
 │   ├── (payload)/                    # BarberOS Admin (/admin) & Payload API
 │   ├── api/
 │   │   ├── availability/route.ts     # Real-time slot availability
-│   │   ├── appointments/route.ts     # Verified booking creation
+│   │   ├── booking/appointments/     # Verified booking creation
 │   │   ├── booking/otp/              # Email OTP request & verify endpoints
 │   │   ├── loyalty/redeem/route.ts   # Staff-authenticated reward redemption
 │   │   └── cron/reminders/route.ts   # 10-minute reminder cron handler
