@@ -1,4 +1,4 @@
-FROM node:22.17.0-slim AS base
+FROM node:22-slim AS base
 
 # Install dependencies only when needed
 FROM base AS deps
@@ -23,20 +23,17 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-# Fallback secret for build-time static generation if needed
-ARG PAYLOAD_SECRET=build-secret-placeholder-minimum-32-chars
-ENV PAYLOAD_SECRET=$PAYLOAD_SECRET
-
 # Ensure public directory exists
 RUN mkdir -p public
 
-# Run next build
+# Run next build with a build-time placeholder secret (never persisted in final runner image)
 RUN \
-  if [ -f yarn.lock ]; then yarn next build; \
+  PAYLOAD_SECRET="${PAYLOAD_SECRET:-build-secret-placeholder-minimum-32-chars}" \
+  sh -c 'if [ -f yarn.lock ]; then yarn next build; \
   elif [ -f package-lock.json ]; then npx next build; \
   elif [ -f pnpm-lock.yaml ]; then corepack enable pnpm && pnpm next build; \
   else echo "Lockfile not found." && exit 1; \
-  fi
+  fi'
 
 # Production image, copy all the files and run next
 FROM base AS runner
