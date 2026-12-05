@@ -68,6 +68,19 @@ export function resolvePayloadOrigins(
   env: Record<string, string | undefined> = getDefaultEnv(),
 ): PayloadOrigins {
   const isProd = env.NODE_ENV === 'production'
+
+  // In local development (plain HTTP on custom domains like http://barbershop.local:3000),
+  // browsers omit Sec-Fetch-Site because non-localhost HTTP is not a trustworthy origin.
+  // If Payload's csrf list is non-empty, extractJWT rejects cookie auth on GET navigations
+  // when Sec-Fetch-Site is absent, trapping /admin in a login redirect loop.
+  if (!isProd) {
+    return {
+      serverURL: undefined,
+      csrf: [],
+      cors: [],
+    }
+  }
+
   const rawCandidates = [
     getRuntimeEnv('SERVER_URL', env),
     getRuntimeEnv('APP_URL', env),
@@ -93,9 +106,7 @@ export function resolvePayloadOrigins(
     if (normalized.startsWith('http://') && !isLocalOrigin(normalized)) {
       const httpsVariant = normalized.replace(/^http:\/\//i, 'https://')
       origins.add(httpsVariant)
-      if (isProd) {
-        preferred = httpsVariant
-      }
+      preferred = httpsVariant
     }
 
     origins.add(normalized)
@@ -128,6 +139,22 @@ export function resolvePayloadOrigins(
 export function resolveSiteUrl(
   env: Record<string, string | undefined> = getDefaultEnv(),
 ): string {
-  const { serverURL } = resolvePayloadOrigins(env)
-  return serverURL || 'http://localhost:3000'
+  const isProd = env.NODE_ENV === 'production'
+  const rawCandidates = [
+    getRuntimeEnv('SERVER_URL', env),
+    getRuntimeEnv('APP_URL', env),
+    getRuntimeEnv('NEXT_PUBLIC_APP_URL', env),
+    getRuntimeEnv('DOMAIN', env),
+  ]
+
+  for (const candidate of rawCandidates) {
+    const normalized = normalizeOrigin(candidate)
+    if (!normalized) continue
+    if (isProd && normalized.startsWith('http://') && !isLocalOrigin(normalized)) {
+      return normalized.replace(/^http:\/\//i, 'https://')
+    }
+    return normalized
+  }
+
+  return 'http://localhost:3000'
 }

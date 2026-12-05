@@ -46,8 +46,22 @@ describe('payloadOrigins', () => {
     ])
   })
 
+  it('omits Payload CSRF/serverURL enforcement in development so plain HTTP local domains work without Sec-Fetch-Site', () => {
+    const devEnv = {
+      NODE_ENV: 'development',
+      NEXT_PUBLIC_APP_URL: 'http://barbershop.local:3000',
+      DOMAIN: 'barbershop.local',
+    }
+    const resolved = resolvePayloadOrigins(devEnv)
+
+    expect(resolved.serverURL).toBeUndefined()
+    expect(resolved.csrf).toEqual([])
+    expect(resolved.cors).toEqual([])
+    expect(resolveSiteUrl(devEnv)).toBe('http://barbershop.local:3000')
+  })
+
   it('returns empty allowlists and undefined serverURL when no env vars are set', () => {
-    const resolved = resolvePayloadOrigins({})
+    const resolved = resolvePayloadOrigins({ NODE_ENV: 'production' })
     expect(resolved.serverURL).toBeUndefined()
     expect(resolved.csrf).toEqual([])
     expect(resolved.cors).toEqual([])
