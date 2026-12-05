@@ -1,67 +1,199 @@
-# Payload Blank Template
+# BarberOS — Barbershop Booking Platform & CMS
 
-This template comes configured with the bare minimum to get started on anything you need.
+A full-stack barbershop landing page, real-time online booking system, digital loyalty program, and white-labeled administration panel (**BarberOS**) built with **Next.js 16**, **Payload CMS 3**, and **PostgreSQL**.
 
-## Quick start
+---
 
-This template can be deployed directly from our Cloud hosting and it will setup MongoDB and cloud S3 object storage for media.
+## Features
 
-## Quick Start - local setup
+- **CMS-Driven Landing Page (`/`)**: Hero, filterable services catalog, Bento experience grid, editorial lookbook, testimonials, and FAQ accordion — all editable from **BarberOS** (`/admin`) with smooth `motion` animations.
+- **Centralized Business Configuration (`BusinessInfo` Global)**: Single source of truth for brand identity, logo, contact info, opening hours, social links, SEO metadata, and loyalty program settings.
+- **Real-Time Booking Wizard (`/booking`)**:
+  - Multi-step flow (Service & Barber → Date & Slot → Client Details → Confirmation & Google Calendar link).
+  - Timezone-aware slot calculation (`America/Guayaquil` by default) respecting barber schedules, days off, existing bookings, exact UTC interval overlap checks, and configurable advance-notice lead time (`BOOKING_MIN_LEAD_TIME_MINUTES`, default 2 hours).
+  - Database-level unique partial index (`unique_barber_appointment_slot`) to prevent double-booking race conditions.
+- **Email OTP Verification & Trusted Devices**:
+  - First-time bookings from a device require a single-use 6-digit email verification code (10-minute expiry, 5-attempt lockout, 60-second resend cooldown, IP rate limiting).
+  - Verified devices receive a signed `HttpOnly` cookie valid for 90 days, allowing returning clients to book immediately with pre-filled details.
+- **Digital Loyalty Card (`/fidelidad/[token]`)**:
+  - Configurable stamp goal (default 5 visits) and reward title in `BusinessInfo`.
+  - Anti-abuse crediting: `+1` stamp is automatically credited **only once** when staff marks an appointment as `completed` (protected via `loyaltyCredited`).
+  - Automatic post-visit thank-you email containing an embedded visual loyalty card and direct web link.
+  - One-tap reward redemption on `/fidelidad/[token]` for authenticated BarberOS staff (`POST /api/loyalty/redeem`).
+- **Transactional Emails & Reminders**:
+  - Uses **Mailpit** locally (SMTP `127.0.0.1:1025`) and **Resend** in production (`RESEND_API_KEY`).
+  - 10-minute pre-appointment reminder cron endpoint (`GET /api/cron/reminders`) protected by `CRON_SECRET`.
+- **Dynamic SEO & Privacy Compliance**:
+  - Backend-driven `generateMetadata`, Open Graph, Twitter Cards, `robots.txt`, `sitemap.xml`, and Schema.org JSON-LD (`BarberShop` + `FAQPage`).
+  - Dynamic Privacy Policy page (`/privacidad`), explicit consent checkbox + `privacyAcceptedAt` audit timestamp, staff-only CRUD restrictions on `Clients` & `Appointments`, cascade appointment erasure on client deletion, and hardened HTTP security headers.
+- **White-Labeled Admin Panel (`/admin`)**: Custom **BarberOS** vector logo, favicon, login experience, and dark/gold theme.
 
-To spin up this template locally, follow these steps:
+---
 
-### Clone
+## Tech Stack
 
-After you click the `Deploy` button above, you'll want to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
+- **Framework**: Next.js 16 (App Router, Turbopack, `output: 'standalone'`)
+- **CMS & Admin**: Payload CMS 3.93 (`@payloadcms/next`, `@payloadcms/db-postgres`)
+- **Database**: PostgreSQL 16 (with automated `prodMigrations`)
+- **Storage**: S3-compatible object storage (`@payloadcms/storage-s3` — MinIO / Silo / Cloudflare R2 / AWS S3)
+- **Styling & Motion**: Tailwind CSS v4, `motion`, Phosphor Icons
+- **Email**: Nodemailer (`@payloadcms/email-nodemailer`) with Resend (prod) & Mailpit (local)
+- **Testing**: Vitest (unit + PostgreSQL integration tests) & Playwright (E2E)
 
-### Development
+---
 
-1. First [clone the repo](#clone) if you have not done so already
-2. `cd my-project && cp .env.example .env` to copy the example environment variables. You'll need to add the `MONGODB_URL` from your Cloud project to your `.env` if you want to use S3 storage and the MongoDB database that was created for you.
+## Project Structure
 
-3. `pnpm install && pnpm dev` to install dependencies and start the dev server
-4. open `http://localhost:3000` to open the app in your browser
+```text
+src/
+├── app/
+│   ├── (frontend)/
+│   │   ├── page.tsx                  # Dynamic landing page + JSON-LD
+│   │   ├── booking/page.tsx          # Multi-step booking wizard
+│   │   ├── fidelidad/[token]/        # Private digital loyalty card
+│   │   └── privacidad/page.tsx       # Dynamic privacy policy
+│   ├── (payload)/                    # BarberOS Admin (/admin) & Payload API
+│   ├── api/
+│   │   ├── availability/route.ts     # Real-time slot availability
+│   │   ├── appointments/route.ts     # Verified booking creation
+│   │   ├── booking/otp/              # Email OTP request & verify endpoints
+│   │   ├── loyalty/redeem/route.ts   # Staff-authenticated reward redemption
+│   │   └── cron/reminders/route.ts   # 10-minute reminder cron handler
+│   ├── robots.ts                     # Dynamic robots.txt
+│   └── sitemap.ts                    # Dynamic sitemap.xml
+├── collections/                      # Users, Clients, Barbers, Services, Appointments, DaysOff, Media
+├── globals/                          # BusinessInfo, LandingPage
+├── components/                       # Landing, Booking, Loyalty & BarberOS Admin components
+├── lib/                              # availability.ts, bookingAuth.ts, loyalty.ts, seo.ts, email.ts
+├── migrations/                       # PostgreSQL production migrations
+└── scripts/                          # seedLandingPage.ts
+```
 
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
+---
 
-#### Docker (Optional)
+## Local Development
 
-If you prefer to use Docker for local development instead of a local MongoDB instance, the provided docker-compose.yml file can be used.
+### Prerequisites
 
-To do so, follow these steps:
+- **Node.js 22+**
+- **PostgreSQL 16**
+- **S3-compatible storage** (e.g. MinIO / `pgsty/silo`)
+- **Mailpit** (optional, for inspecting local emails at `http://localhost:8025`)
 
-- Modify the `MONGODB_URL` in your `.env` file to `mongodb://127.0.0.1/<dbname>`
-- Modify the `docker-compose.yml` file's `MONGODB_URL` to match the above `<dbname>`
-- Run `docker-compose up` to start the database, optionally pass `-d` to run in the background.
+### Setup
 
-## How it works
+1. **Install dependencies**
 
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
+   ```bash
+   npm install
+   ```
 
-### Collections
+2. **Configure environment variables**
 
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
+   ```bash
+   cp .env.example .env
+   ```
 
-- #### Users (Authentication)
+   Edit `.env` for local development (for example, pointing `DATABASE_URL` to `postgresql://payload:password@127.0.0.1:5432/barbershop` and `S3_ENDPOINT` to `http://127.0.0.1:9002`).
 
-  Users are auth-enabled collections that have access to the admin panel.
+3. **Start infrastructure (optional via Docker)**
 
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
+   ```bash
+   docker compose up -d db minio
+   ```
 
-- #### Media
+4. **Seed default Landing Page & Business Info (optional)**
 
-  This is the uploads enabled collection. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
+   ```bash
+   npm run seed
+   ```
 
-### Docker
+5. **Run the development server**
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
+   ```bash
+   npm run dev
+   ```
 
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
+- Public site: `http://localhost:3000`
+- Booking wizard: `http://localhost:3000/booking`
+- BarberOS Admin: `http://localhost:3000/admin`
 
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
+---
 
-## Questions
+## Environment Variables
 
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
+See [`.env.example`](./.env.example) for a full template.
+
+| Variable | Required | Default | Description |
+| :--- | :---: | :--- | :--- |
+| `NODE_ENV` | Yes | `production` | Runtime environment (`development` / `production`) |
+| `PAYLOAD_SECRET` | Yes | — | Cryptographic secret (32+ chars) for Payload & signed cookies |
+| `NEXT_PUBLIC_APP_URL` | Yes | `http://localhost:3000` | Public canonical URL (e.g. `https://yourdomain.com`) |
+| `NEXT_PUBLIC_BUSINESS_TIMEZONE` | No | `America/Guayaquil` | IANA timezone for slot availability |
+| `BOOKING_MIN_LEAD_TIME_MINUTES` | No | `120` | Minimum booking advance notice in minutes (`BOOKING_MIN_LEAD_TIME_HOURS` also supported) |
+| `DATABASE_URL` | Yes | — | PostgreSQL connection string |
+| `S3_ENDPOINT` | Yes | `http://127.0.0.1:9002` | S3 / MinIO / R2 endpoint |
+| `S3_BUCKET` | Yes | `barbershop-media` | Media bucket name |
+| `S3_REGION` | No | `us-east-1` | Bucket region |
+| `S3_ACCESS_KEY_ID` | Yes | — | S3 access key |
+| `S3_SECRET_ACCESS_KEY` | Yes | — | S3 secret key |
+| `RESEND_API_KEY` | Prod | — | Resend API key (uses SMTP/Mailpit when unset) |
+| `RESEND_DEFAULT_FROM` | Prod | `citas@barbershop.local` | Verified sender email address |
+| `RESEND_DEFAULT_FROM_NAME` | No | `Limber Barbershop` | Sender display name |
+| `ADMIN_EMAIL` | Yes | `admin@barbershop.local` | Fallback admin notification recipient |
+| `SMTP_HOST` / `SMTP_PORT` | Local | `127.0.0.1` / `1025` | Local Mailpit SMTP settings |
+| `CRON_SECRET` | Prod | — | Bearer token required by `GET /api/cron/reminders` in production |
+
+---
+
+## Scripts
+
+| Command | Description |
+| :--- | :--- |
+| `npm run dev` | Start Next.js + Payload dev server |
+| `npm run build` | Build optimized standalone production bundle |
+| `npm run start` | Start production server |
+| `npm run test:int` | Run Vitest unit & PostgreSQL integration test suite |
+| `npm run test:e2e` | Run Playwright end-to-end tests |
+| `npm run migrate` | Execute pending Payload PostgreSQL migrations |
+| `npm run seed` | Seed default `BusinessInfo` and `LandingPage` globals |
+| `npm run generate:types` | Regenerate `src/payload-types.ts` from Payload config |
+| `npm run generate:importmap` | Regenerate Payload admin component `importMap.js` |
+
+---
+
+## Deployment (Easypanel / Docker)
+
+The repository includes a multi-stage standalone [`Dockerfile`](./Dockerfile) and automated PostgreSQL production migrations (`prodMigrations`).
+
+### Deploying on Easypanel
+
+1. Create a new project in Easypanel with:
+   - **PostgreSQL** service (`db`)
+   - **MinIO** service (or external Cloudflare R2 / AWS S3 bucket)
+   - **App** service connected to this Git repository using **Build Type: Dockerfile** (`/Dockerfile`)
+2. Set the required production environment variables (including `PAYLOAD_SECRET`, `DATABASE_URL`, `NEXT_PUBLIC_APP_URL`, `S3_*`, `RESEND_*`, `ADMIN_EMAIL`, `CRON_SECRET`, and `BOOKING_MIN_LEAD_TIME_MINUTES`).
+3. Configure your domain pointing to container port **`3000`** (Easypanel/Traefik handles HTTPS automatically).
+4. Deploy — on first boot, Payload automatically runs all PostgreSQL migrations.
+5. Visit `https://yourdomain.com/admin` to create the first admin user and populate **Business Info**, **Services**, and **Barbers**.
+6. Schedule a cron job every 5 minutes to trigger pre-appointment reminders:
+
+   ```bash
+   curl -H "Authorization: Bearer $CRON_SECRET" https://yourdomain.com/api/cron/reminders
+   ```
+
+### Deploying with Docker Compose (Standalone VPS)
+
+```bash
+cp .env.example .env
+# Edit .env with your production credentials and domain
+docker compose up -d --build
+```
+
+> **Note**: Persistent named Docker volumes (`postgres_data` and `minio_data`) preserve your database and media across redeployments. Avoid running `docker compose down -v` in production.
+
+---
+
+## License
+
+MIT
