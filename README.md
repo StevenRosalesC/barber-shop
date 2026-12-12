@@ -143,6 +143,7 @@ See [`.env.example`](./.env.example) for a full template.
 | `ADMIN_EMAIL` | Yes | `admin@barbershop.local` | Fallback admin notification recipient |
 | `SMTP_HOST` / `SMTP_PORT` | Local | `127.0.0.1` / `1025` | Local Mailpit SMTP settings |
 | `CRON_SECRET` | Prod | — | Bearer token required by `GET /api/cron/reminders` in production |
+| `MCP_ENABLED` | No | `false` (prod) / `true` (dev) | Enable (`true`) or disable (`false`) the Payload MCP server (`/api/mcp`) and its API Keys collection at runtime |
 
 ---
 

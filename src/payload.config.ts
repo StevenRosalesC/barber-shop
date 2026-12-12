@@ -21,10 +21,12 @@ import { LandingPage } from './globals/LandingPage'
 import { BusinessInfo } from './globals/BusinessInfo'
 import { migrations } from './migrations'
 import { resolvePayloadOrigins } from './lib/payloadOrigins'
+import { isMcpEnabled } from './lib/mcp'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
 const { serverURL, csrf, cors } = resolvePayloadOrigins()
+const mcpEnabled = isMcpEnabled()
 
 export default buildConfig({
   serverURL,
@@ -126,24 +128,39 @@ export default buildConfig({
         },
       },
     }),
-    ...(process.env.NODE_ENV !== 'production'
-      ? [
-          mcpPlugin({
-            collections: {
-              users: { enabled: true },
-              clients: { enabled: true },
-              media: { enabled: true },
-              barbers: { enabled: true },
-              services: { enabled: true },
-              'days-off': { enabled: true },
-              appointments: { enabled: true },
+    mcpPlugin({
+      disabled: !mcpEnabled,
+      overrideApiKeyCollection: (collection) =>
+        mcpEnabled
+          ? collection
+          : {
+              ...collection,
+              admin: {
+                ...collection.admin,
+                hidden: true,
+              },
+              access: {
+                ...collection.access,
+                create: () => false,
+                read: () => false,
+                update: () => false,
+                delete: () => false,
+                unlock: () => false,
+              },
             },
-            globals: {
-              'landing-page': { enabled: true },
-              'business-info': { enabled: true },
-            },
-          }),
-        ]
-      : []),
+      collections: {
+        users: { enabled: true },
+        clients: { enabled: true },
+        media: { enabled: true },
+        barbers: { enabled: true },
+        services: { enabled: true },
+        'days-off': { enabled: true },
+        appointments: { enabled: true },
+      },
+      globals: {
+        'landing-page': { enabled: true },
+        'business-info': { enabled: true },
+      },
+    }),
   ],
 })
