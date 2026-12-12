@@ -411,3 +411,45 @@ export async function resetAndSeedDemo(payload: Payload): Promise<DemoResetSumma
     },
   }
 }
+
+let pendingInitialSeed: Promise<boolean> | null = null
+
+/**
+ * Ensures a fresh demo database is seeded automatically on startup when DEMO_MODE is active.
+ * Only runs `resetAndSeedDemo` if the `users` collection is empty, so container restarts never
+ * wipe active demo sessions between scheduled resets.
+ */
+export async function ensureDemoSeeded(payload: Payload): Promise<boolean> {
+  if (!isDemoMode() || getRuntimeEnv('SKIP_DEMO_AUTO_SEED') === 'true') {
+    return false
+  }
+
+  if (pendingInitialSeed) {
+    return pendingInitialSeed
+  }
+
+  pendingInitialSeed = (async () => {
+    const { totalDocs } = await payload.count({
+      collection: 'users',
+      overrideAccess: true,
+    })
+
+    if (totalDocs > 0) {
+      return false
+    }
+
+    payload.logger.info('[DEMO_MODE] Empty database detected on startup — running initial demo seed...')
+    const summary = await resetAndSeedDemo(payload)
+    payload.logger.info(
+      { demoUserEmail: summary.demoUserEmail, counts: summary.counts },
+      '[DEMO_MODE] Initial demo seed completed',
+    )
+    return true
+  })()
+
+  try {
+    return await pendingInitialSeed
+  } finally {
+    pendingInitialSeed = null
+  }
+}

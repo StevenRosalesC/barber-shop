@@ -23,6 +23,7 @@ import { migrations } from './migrations'
 import { resolvePayloadOrigins } from './lib/payloadOrigins'
 import { isMcpEnabled } from './lib/mcp'
 import { isDemoMode } from './lib/demo'
+import { ensureDemoSeeded } from './lib/demoSeed'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -125,6 +126,14 @@ export default buildConfig({
     disablePlaygroundInProduction: true,
   },
   secret: process.env.PAYLOAD_SECRET || '',
+  onInit: async (payload) => {
+    if (!isDemoMode()) return
+    try {
+      await ensureDemoSeeded(payload)
+    } catch (error) {
+      payload.logger.error({ err: error }, '[DEMO_MODE] Automatic startup seed failed')
+    }
+  },
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },

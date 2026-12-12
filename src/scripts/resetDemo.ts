@@ -4,6 +4,7 @@ import config from '../payload.config'
 import { resetAndSeedDemo } from '../lib/demoSeed'
 
 async function run() {
+  process.env.SKIP_DEMO_AUTO_SEED = 'true'
   console.log('🔄 Starting demo database reset & seed...')
   const payload = await getPayload({ config })
 
