@@ -39,11 +39,11 @@ export const Clients: CollectionConfig = {
       },
     ],
     beforeChange: [
-      ({ data, operation, req }) => {
+      ({ data, operation, req, context }) => {
         if (!data) return data
 
         // Prevent unauthenticated public requests from spoofing loyalty balances on create
-        if (operation === 'create' && !req.user) {
+        if (operation === 'create' && !req.user && !context?.allowDemoReset) {
           data.loyaltyStamps = 0
           data.loyaltyTotalVisits = 0
           data.loyaltyRewardsRedeemed = 0

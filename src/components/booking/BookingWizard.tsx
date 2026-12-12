@@ -99,6 +99,7 @@ export function BookingWizard({
   )
   const [otpSent, setOtpSent] = useState(false)
   const [otpCode, setOtpCode] = useState('')
+  const [demoOtpCode, setDemoOtpCode] = useState<string | null>(null)
   const [sendingOtp, setSendingOtp] = useState(false)
   const [otpCooldown, setOtpCooldown] = useState(0)
 
@@ -241,11 +242,14 @@ export function BookingWizard({
         setVerifiedEmail(email)
         setOtpSent(false)
         setOtpCode('')
+        setDemoOtpCode(null)
         return true
       }
 
+      const receivedDemoCode = typeof data.demoCode === 'string' ? data.demoCode : null
       setOtpSent(true)
-      setOtpCode('')
+      setDemoOtpCode(receivedDemoCode)
+      setOtpCode(receivedDemoCode ?? '')
       setOtpCooldown(typeof data.cooldownSeconds === 'number' ? data.cooldownSeconds : 60)
       return false
     } catch (err: any) {
@@ -318,6 +322,7 @@ export function BookingWizard({
             setVerifiedEmail(clientEmail.trim().toLowerCase())
             setOtpSent(false)
             setOtpCode('')
+            setDemoOtpCode(null)
           }
         }
         if (res.status === 403 && data.requiresVerification) {
@@ -332,6 +337,7 @@ export function BookingWizard({
       setVerifiedEmail(clientEmail.trim().toLowerCase())
       setOtpSent(false)
       setOtpCode('')
+      setDemoOtpCode(null)
       setConfirmedAppointment(data.appointment)
       setCurrentStep('confirm')
     } catch (err: any) {
@@ -883,6 +889,7 @@ export function BookingWizard({
                       setClientEmail(e.target.value)
                       setOtpSent(false)
                       setOtpCode('')
+                      setDemoOtpCode(null)
                     }}
                     placeholder="carlos@ejemplo.com"
                     autoCapitalize="none"
@@ -964,9 +971,22 @@ export function BookingWizard({
                             <span>Verifica tu correo</span>
                           </span>
                           <p className="text-xs text-atelier-secondary font-light leading-relaxed">
-                            Enviamos un código de 6 dígitos a{' '}
-                            <strong className="text-atelier-text font-medium">{clientEmail.trim()}</strong>.
-                            Solo te lo pediremos esta vez en este dispositivo.
+                            {demoOtpCode ? (
+                              <>
+                                <strong className="text-atelier-gold font-semibold">Modo Demo:</strong>{' '}
+                                los correos están simulados. Usa el código{' '}
+                                <strong className="font-mono text-atelier-text font-semibold tracking-widest">
+                                  {demoOtpCode}
+                                </strong>{' '}
+                                para confirmar tu reserva.
+                              </>
+                            ) : (
+                              <>
+                                Enviamos un código de 6 dígitos a{' '}
+                                <strong className="text-atelier-text font-medium">{clientEmail.trim()}</strong>.
+                                Solo te lo pediremos esta vez en este dispositivo.
+                              </>
+                            )}
                           </p>
                         </div>
                       </div>

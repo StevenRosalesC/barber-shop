@@ -10,6 +10,7 @@ import {
   verifyEmailCookieValue,
 } from '@/lib/bookingAuth'
 import { sendBookingOtpEmail } from '@/lib/email'
+import { isDemoMode } from '@/lib/demo'
 
 export async function POST(req: NextRequest) {
   try {
@@ -84,12 +85,15 @@ export async function POST(req: NextRequest) {
       expiresInMinutes: Math.round(issued.expiresInSeconds / 60),
     })
 
+    const demoMode = isDemoMode()
+
     return NextResponse.json(
       {
         success: true,
         alreadyVerified: false,
         expiresInSeconds: issued.expiresInSeconds,
         cooldownSeconds: issued.cooldownSeconds,
+        ...(demoMode ? { demoCode: issued.code } : {}),
       },
       { headers: { 'Cache-Control': 'no-store' } },
     )

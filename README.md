@@ -142,8 +142,12 @@ See [`.env.example`](./.env.example) for a full template.
 | `RESEND_DEFAULT_FROM_NAME` | No | `Limber Barbershop` | Sender display name |
 | `ADMIN_EMAIL` | Yes | `admin@barbershop.local` | Fallback admin notification recipient |
 | `SMTP_HOST` / `SMTP_PORT` | Local | `127.0.0.1` / `1025` | Local Mailpit SMTP settings |
-| `CRON_SECRET` | Prod | — | Bearer token required by `GET /api/cron/reminders` in production |
+| `CRON_SECRET` | Prod | — | Bearer token required by `GET /api/cron/reminders` and `POST /api/cron/demo-reset` in production |
 | `MCP_ENABLED` | No | `false` (prod) / `true` (dev) | Enable (`true`) or disable (`false`) the Payload MCP server (`/api/mcp`) and its API Keys collection at runtime |
+| `DEMO_MODE` | No | `false` | Enable Demo Mode (suppresses real emails, shows demo credentials on `/admin`, displays booking OTP code, and enables `POST /api/cron/demo-reset`) |
+| `DEMO_USER_EMAIL` | No | `demo@stevenrosales.tech` | Protected demo admin email created on reset |
+| `DEMO_USER_PASSWORD` | No | `demo123456` | Protected demo admin password created on reset |
+| `DEMO_RESET_INTERVAL_LABEL` | No | `cada 6 horas` | Human-readable reset interval shown on the `/admin` login demo card |
 
 ---
 
@@ -152,12 +156,15 @@ See [`.env.example`](./.env.example) for a full template.
 | Command | Description |
 | :--- | :--- |
 | `npm run dev` | Start Next.js + Payload dev server |
+| `npm run dev:demo` | Start dev server using `.env.demo` |
 | `npm run build` | Build optimized standalone production bundle |
 | `npm run start` | Start production server |
+| `npm run start:demo` | Start production server using `.env.demo` |
 | `npm run test:int` | Run Vitest unit & PostgreSQL integration test suite |
 | `npm run test:e2e` | Run Playwright end-to-end tests |
 | `npm run migrate` | Execute pending Payload PostgreSQL migrations |
 | `npm run seed` | Seed default `BusinessInfo` and `LandingPage` globals |
+| `npm run demo:reset` | Wipe and re-seed demo data using `.env.demo` (or `DEMO_MODE=true` env) |
 | `npm run generate:types` | Regenerate `src/payload-types.ts` from Payload config |
 | `npm run generate:importmap` | Regenerate Payload admin component `importMap.js` |
 

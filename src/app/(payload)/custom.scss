@@ -39,6 +39,86 @@
   color: var(--theme-elevation-600);
 }
 
+.barberos-demo-box {
+  margin: 0 auto 1.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: 8px;
+  background-color: rgba(212, 155, 66, 0.08);
+  border: 1px solid rgba(212, 155, 66, 0.35);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--theme-elevation-700);
+}
+
+.barberos-demo-box__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.barberos-demo-box__badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  background-color: #d49b42;
+  color: #0e0e10;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.barberos-demo-box__reset {
+  font-size: 0.72rem;
+  color: var(--theme-elevation-500);
+}
+
+.barberos-demo-box__desc {
+  margin: 0 0 0.65rem;
+  color: var(--theme-elevation-600);
+}
+
+.barberos-demo-box__creds {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.55rem 0.7rem;
+  margin-bottom: 0.7rem;
+  border-radius: 6px;
+  background-color: var(--theme-elevation-100);
+  border: 1px solid var(--theme-elevation-200);
+
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    color: #d49b42;
+  }
+}
+
+.barberos-demo-box__label {
+  color: var(--theme-elevation-500);
+  font-weight: 500;
+}
+
+.barberos-demo-box__btn {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  border: 1px solid rgba(212, 155, 66, 0.55);
+  background-color: transparent;
+  color: #d49b42;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    background-color: rgba(212, 155, 66, 0.16);
+  }
+}
+
 .barberos-login-footer {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
