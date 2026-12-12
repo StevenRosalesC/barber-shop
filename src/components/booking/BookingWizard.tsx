@@ -18,6 +18,8 @@ import {
 } from '@phosphor-icons/react'
 import type { ServiceItem, BusinessInfo } from '@/types/landing'
 import { DEFAULT_MIN_LEAD_TIME_MINUTES, formatLeadTimeLabel } from '@/lib/availability'
+import { extractMediaAlt, extractMediaUrl, getInitials } from '@/lib/mediaFallback'
+import { FallbackImage } from '@/components/media/FallbackImage'
 import { LoyaltyCard } from '@/components/loyalty/LoyaltyCard'
 
 export interface BarberItem {
@@ -583,29 +585,80 @@ export function BookingWizard({
                 <button
                   type="button"
                   onClick={() => setSelectedBarberId('any')}
-                  className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center justify-between cursor-pointer active:scale-[0.99] ${
+                  className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center gap-3 cursor-pointer active:scale-[0.99] ${
                     selectedBarberId === 'any'
                       ? 'border-atelier-gold bg-atelier-surface-high text-atelier-gold font-medium'
                       : 'border-atelier-border bg-atelier-surface-lowest text-atelier-text hover:border-atelier-gold/40'
                   }`}
                 >
-                  <span>Cualquier maestro disponible</span>
-                  <span className="text-xs opacity-60">Más rápido</span>
-                </button>
-                {barbers.map((barber) => (
-                  <button
-                    key={barber.id}
-                    type="button"
-                    onClick={() => setSelectedBarberId(String(barber.id))}
-                    className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center justify-between cursor-pointer active:scale-[0.99] ${
-                      selectedBarberId === String(barber.id)
-                        ? 'border-atelier-gold bg-atelier-surface-high text-atelier-gold font-medium'
-                        : 'border-atelier-border bg-atelier-surface-lowest text-atelier-text hover:border-atelier-gold/40'
+                  <div
+                    className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 border ${
+                      selectedBarberId === 'any'
+                        ? 'bg-atelier-gold/15 border-atelier-gold/50 text-atelier-gold'
+                        : 'bg-atelier-surface-high border-atelier-border text-atelier-gold/80'
                     }`}
                   >
-                    <span>{barber.name}</span>
-                  </button>
-                ))}
+                    <Sparkle size={16} weight="duotone" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate">Cualquier maestro</span>
+                    <span className="block text-[11px] opacity-60 font-normal">Más rápido</span>
+                  </div>
+                </button>
+                {barbers.map((barber) => {
+                  const isBarberSelected = selectedBarberId === String(barber.id)
+                  const photoUrl = extractMediaUrl(barber.photo)
+                  const photoAlt = extractMediaAlt(barber.photo, barber.name)
+                  const initials = getInitials(barber.name)
+
+                  return (
+                    <button
+                      key={barber.id}
+                      type="button"
+                      onClick={() => setSelectedBarberId(String(barber.id))}
+                      className={`p-3.5 text-left rounded-sm border text-xs transition-colors flex items-center gap-3 cursor-pointer active:scale-[0.99] ${
+                        isBarberSelected
+                          ? 'border-atelier-gold bg-atelier-surface-high text-atelier-gold font-medium'
+                          : 'border-atelier-border bg-atelier-surface-lowest text-atelier-text hover:border-atelier-gold/40'
+                      }`}
+                    >
+                      <div
+                        className={`w-9 h-9 rounded-full overflow-hidden shrink-0 border flex items-center justify-center ${
+                          isBarberSelected
+                            ? 'border-atelier-gold/60 bg-atelier-gold/15 text-atelier-gold'
+                            : 'border-atelier-border bg-atelier-surface-high text-atelier-secondary'
+                        }`}
+                      >
+                        <FallbackImage
+                          src={photoUrl}
+                          alt={photoAlt}
+                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          fallbackNode={
+                            initials ? (
+                              <span
+                                aria-hidden="true"
+                                className="text-[11px] font-semibold tracking-wider text-atelier-gold"
+                              >
+                                {initials}
+                              </span>
+                            ) : (
+                              <User size={16} weight="duotone" className="text-atelier-gold" />
+                            )
+                          }
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="block truncate">{barber.name}</span>
+                        {barber.bio && (
+                          <span className="block text-[11px] text-atelier-secondary/70 font-light truncate">
+                            {barber.bio}
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
             </div>
           )}

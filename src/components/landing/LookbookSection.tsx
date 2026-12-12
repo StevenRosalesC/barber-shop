@@ -1,6 +1,11 @@
 import React from 'react'
-import { ArrowUpRightIcon as ArrowUpRight } from '@phosphor-icons/react/dist/ssr'
+import {
+  ArrowUpRightIcon as ArrowUpRight,
+  ScissorsIcon as Scissors,
+} from '@phosphor-icons/react/dist/ssr'
 import type { LookbookItem, LookbookSectionProps } from '@/types/landing'
+import { FALLBACK_MEDIA, extractMediaAlt, extractMediaUrl } from '@/lib/mediaFallback'
+import { FallbackImage } from '@/components/media/FallbackImage'
 
 export type { LookbookItem, LookbookSectionProps }
 
@@ -8,28 +13,41 @@ const defaultItems: LookbookItem[] = [
   {
     styleTag: 'Mid Taper Fade y Textura',
     subtitle: 'Acabado mate con fijación suave',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuChUUnsk0MmLyPdQ2EtStC3_XhCf8cH4Bz4EW_tzNl5MqWrrbrbz_M5Gxq0RiA8KJY0A0aERb9mQ4BpmnFWlneTe_rv2wpOWUOrCvF_wuU9qlxmsiJNuyK1NQfEAjSIFWQUB5MSc2mxclzrp3xLeJKyV0zHNjsfvAkxssEyTEYIn02D6DFJKGOFka4OP7mu44m4sOluBZlmlCLirsRmbnZENtRxq4L5YpiCEQUVBDBe',
+    image: FALLBACK_MEDIA.lookbook[0],
   },
   {
     styleTag: 'Ritual de Barba Completa',
     subtitle: 'Líneas angulares y volumen pulido',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCr1sF6bXNoYu7KYyXN7jJ1FeLqQBtXOVNcM8eDWwb2csHoS7CR3CPjQFCd3s5wdXDGQzRiaQQ8Qbg87iGVpVRzzDomLiJr_5EEWDKTpkTbshbMjnZ7GxNOd1T8N1XZZuK_PuTWqGHUnZYJz0sPQwVBlAbnI27wRLB90u43qvnQ52zLRi5W--HB9aMSudaP6tg3YCZBhOQH2cNb4zvFHQE2dJJT5kS052uJSOdetsze',
+    image: FALLBACK_MEDIA.lookbook[1],
   },
   {
     styleTag: 'Crop Top y Contornos',
     subtitle: 'Estructura moderna y fácil peinado',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAKywy_rWLlGOqEMYfudAFenGuUz9BWE0KVV8otb-dIhb38jZZ7q74yUol-RZ_2mzC0ts4wlyKmy_8Xw8mfvxy95l0U_njR7Kg79f6qefIPZej_Wgras62HhiMVxq3bAGTbOPUhjItEqrcPpf-12fyyr6psXGy2Ma2v0sl5GneIJ3buqj0OwVYzURpgbaq3jLBCuMUXZUHNH3LZaesxY6oOYpVswzeGgTWl7wj0vYsH',
+    image: FALLBACK_MEDIA.lookbook[2],
   },
   {
     styleTag: 'Clásico Ejecutivo a Tijera',
     subtitle: 'Armonía morfológica intemporal',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuCJFzSeZ-sdoJcw0Bu1JpYJJ3x7-m8NTuEaZMg_Y2pLA1kqORsDWEqJ3w5T0W98AK3ljMMN7qkL_5t8z1f9y1oPMdGZNqrqffhq81XE2S7FbmT1VnD_-3NwILVSt1mRvq6ItlSOQ7jbJ5h8YLIFki8Tv_XI9tM3pkTu3fJ3BSPx9bE74b-ic0rD9XVFo2Lq2IqpBYX7NtOBztP-RUT6rCWYub__FzJjY8pMWDnTwTZd',
+    image: FALLBACK_MEDIA.lookbook[3],
   },
 ]
+
+function LookbookCardFallback({ label }: { label: string }) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="w-full h-full bg-[radial-gradient(circle_at_50%_35%,_rgba(212,155,66,0.14)_0%,_rgba(24,23,26,0.96)_70%)] flex flex-col items-center justify-center gap-3 pb-14"
+    >
+      <div className="w-14 h-14 rounded-full border border-atelier-gold/30 bg-atelier-surface-lowest/70 flex items-center justify-center text-atelier-gold/80">
+        <Scissors size={26} weight="duotone" />
+      </div>
+      <span className="text-[10px] uppercase tracking-[0.22em] text-atelier-gold/60 font-medium">
+        Atelier Lookbook
+      </span>
+    </div>
+  )
+}
 
 export function LookbookSection({
   title = 'Lookbook de Precisión',
@@ -67,12 +85,12 @@ export function LookbookSection({
         {/* 4-Column Editorial Lookbook Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {displayItems.map((item, idx) => {
-            const mediaObj = typeof item.image === 'object' && item.image !== null ? item.image : null
-            const imageUrl =
-              typeof item.image === 'string'
-                ? item.image
-                : mediaObj?.url || defaultItems[idx % defaultItems.length].image
-            const imageAlt = mediaObj?.alt || item.styleTag || `Corte de precisión ${idx + 1}`
+            const imageUrl = extractMediaUrl(item.image)
+            const fallbackImageUrl = FALLBACK_MEDIA.lookbook[idx % FALLBACK_MEDIA.lookbook.length]
+            const imageAlt = extractMediaAlt(
+              item.image,
+              item.styleTag || `Corte de precisión ${idx + 1}`,
+            )
 
             return (
               <div
@@ -80,11 +98,13 @@ export function LookbookSection({
                 className="group relative overflow-hidden bg-atelier-surface-low aspect-[4/5] flex flex-col justify-end p-5 sm:p-6 rounded-sm"
               >
                 <div className="absolute inset-0 transition-transform duration-500 ease-out group-hover:scale-105">
-                  <img
-                    src={imageUrl as string}
+                  <FallbackImage
+                    src={imageUrl}
+                    fallbackSrc={fallbackImageUrl}
                     alt={imageAlt}
                     className="w-full h-full object-cover filter contrast-110 sm:grayscale sm:contrast-125 sm:group-hover:grayscale-0 sm:group-hover:contrast-100 transition-[filter,transform] duration-500"
                     loading="lazy"
+                    fallbackNode={<LookbookCardFallback label={imageAlt} />}
                   />
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-t from-atelier-surface-lowest via-atelier-surface-lowest/60 to-transparent pointer-events-none" />

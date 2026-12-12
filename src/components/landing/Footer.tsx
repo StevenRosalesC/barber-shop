@@ -1,7 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
-import { ScissorsIcon as Scissors } from '@phosphor-icons/react/dist/ssr'
 import type { FooterProps } from '@/types/landing'
+import { BrandLogo } from '@/components/media/BrandLogo'
 
 export function Footer({ businessInfo, isBookingPage = false }: FooterProps) {
   const brand = businessInfo?.brandName || 'Barbershop'
@@ -11,13 +11,6 @@ export function Footer({ businessInfo, isBookingPage = false }: FooterProps) {
   const address = businessInfo?.address || 'Av. Libertador 4820, Suite 3B'
   const email = businessInfo?.email || 'concierge@atelierbarbershop.com'
   const phone = businessInfo?.phone || '+54 (11) 4892-9100'
-
-  const logoUrl =
-    typeof businessInfo?.logo === 'string'
-      ? businessInfo.logo
-      : typeof businessInfo?.logo === 'object' && businessInfo.logo !== null && 'url' in businessInfo.logo
-      ? (businessInfo.logo.url as string)
-      : null
 
   const defaultSchedules = [
     { days: 'Lunes – Viernes', hours: '10:00 — 20:00' },
@@ -37,17 +30,7 @@ export function Footer({ businessInfo, isBookingPage = false }: FooterProps) {
           {/* Brand Column */}
           <div className="md:col-span-1 space-y-4">
             <div className="flex items-center gap-3">
-              {logoUrl ? (
-                <img
-                  src={logoUrl}
-                  alt={brand}
-                  className="h-7 w-auto object-contain"
-                />
-              ) : (
-                <div className="w-7 h-7 rounded bg-atelier-surface-low flex items-center justify-center text-atelier-gold">
-                  <Scissors size={18} weight="bold" />
-                </div>
-              )}
+              <BrandLogo logo={businessInfo?.logo} brandName={brand} variant="footer" />
               <span className="text-base font-bold tracking-wider uppercase text-white">
                 {brand}<span className="text-atelier-gold">.</span>
               </span>

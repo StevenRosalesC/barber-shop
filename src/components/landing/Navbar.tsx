@@ -5,12 +5,12 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'motion/react'
 import {
-  ScissorsIcon as Scissors,
   ListIcon as List,
   XIcon as X,
   UserIcon as User,
 } from '@phosphor-icons/react'
 import type { NavLink, NavbarProps } from '@/types/landing'
+import { BrandLogo } from '@/components/media/BrandLogo'
 
 export function Navbar({
   brandName = 'Barbershop',
@@ -21,13 +21,6 @@ export function Navbar({
   const isBookingPage = pathname === '/booking'
   const [scrolled, setScrolled] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-
-  const logoUrl =
-    typeof logo === 'string'
-      ? logo
-      : typeof logo === 'object' && logo !== null && 'url' in logo
-      ? (logo.url as string)
-      : null
 
   useEffect(() => {
     const handleScroll = () => {
@@ -55,18 +48,12 @@ export function Navbar({
     >
       <div className="h-16 sm:h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-2">
         {/* Brand identity */}
-        <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink min-w-0">
-          {logoUrl ? (
-            <img
-              src={logoUrl}
-              alt={brandName || 'Logo'}
-              className="h-7 sm:h-8 w-auto object-contain"
-            />
-          ) : (
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-sm bg-atelier-surface-low flex items-center justify-center text-atelier-gold group-hover:bg-atelier-gold group-hover:text-stone-950 transition-colors shrink-0">
-              <Scissors size={18} weight="bold" />
-            </div>
-          )}
+        <Link
+          href="/"
+          aria-label={brandName || 'Inicio'}
+          className="flex items-center gap-2.5 sm:gap-3 group shrink min-w-0"
+        >
+          <BrandLogo logo={logo} brandName={brandName} variant="navbar" />
           {showBrandName && (
             <span className="text-base sm:text-lg font-bold tracking-wider uppercase text-white truncate">
               {brandName}<span className="text-atelier-gold">.</span>

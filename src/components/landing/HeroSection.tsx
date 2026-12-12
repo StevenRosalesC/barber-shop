@@ -3,12 +3,18 @@
 import React from 'react'
 import { motion } from 'motion/react'
 import type { HeroSectionProps } from '@/types/landing'
+import { FALLBACK_MEDIA, extractMediaAlt, extractMediaUrl } from '@/lib/mediaFallback'
+import { FallbackImage } from '@/components/media/FallbackImage'
+import { BarberEmblemFallback } from '@/components/media/BarberEmblemFallback'
 
-const DEFAULT_HERO_BG =
-  'https://lh3.googleusercontent.com/aida/ALJJyrA7quK9bi8GrBAqWAwl8a0kQlVTzi950i0jkMmNUmQ2aP_w8T55BVvo1YHTQp1RYMXyuEp2KUwHXTgQ4FPL7RSKmsXiQe27rRHMBmm_e9vx5ZH1HwiDmENP5fnKkNCD_iIdc7wUfpSSMzPCLMgBnTBMn39b4zVWPFTXT5MmprZGNu8_Y1-Jw1zM1KIz8I2RCH6lKkI32EJT3evXl9D5ea1FU03w8999sR-HE_rmKTZXgQ'
-
-const DEFAULT_EMBLEM =
-  'https://lh3.googleusercontent.com/aida/ALJJyrATYoX4mspf-n_GKSWei9SV13WKOT52xcx3Ih-w6VCwvuDQserK7bIdM8zCworDCbtAVKZkwJThh_p58TsMBQcOcF1OWlbyzDhPbjNVOUMG8iUzLIhEKcffJai7MiG6NZsQuEWTozt9_6K9QbKhTTI8ZjM0e_YlTl64qd0zAHePuFuhecqRvR1jseZRCel4V-lRXstgFrDOewsHPf6a1KSXXZQhUypSvs7gg7-LNMvUvg'
+function HeroAtmosphericFallback() {
+  return (
+    <div
+      aria-hidden="true"
+      className="w-full h-full bg-[radial-gradient(ellipse_at_top,_rgba(212,155,66,0.16)_0%,_rgba(19,19,21,0.92)_55%,_#0e0e10_100%)]"
+    />
+  )
+}
 
 export function HeroSection({
   title = 'UNA EXPERIENCIA ÚNICA DE BARBERÍA',
@@ -18,54 +24,69 @@ export function HeroSection({
   secondaryCtaLabel = 'Explorar servicios',
   secondaryCtaUrl = '#servicios',
   backgroundImage,
+  mobileImage,
   emblemImage,
 }: HeroSectionProps) {
-  const bgUrl =
-    typeof backgroundImage === 'string'
-      ? backgroundImage
-      : typeof backgroundImage === 'object' && backgroundImage !== null && 'url' in backgroundImage
-      ? (backgroundImage.url as string)
-      : DEFAULT_HERO_BG
+  const desktopBgUrl = extractMediaUrl(backgroundImage)
+  const mobileBgUrl = extractMediaUrl(mobileImage)
+  const emblemUrl = extractMediaUrl(emblemImage)
 
-  const emblemUrl =
-    typeof emblemImage === 'string'
-      ? emblemImage
-      : typeof emblemImage === 'object' && emblemImage !== null && 'url' in emblemImage
-      ? (emblemImage.url as string)
-      : DEFAULT_EMBLEM
+  const desktopBgAlt = extractMediaAlt(backgroundImage, 'Interior de barbería clásica')
+  const mobileBgAlt = extractMediaAlt(mobileImage, desktopBgAlt)
+  const emblemAlt = extractMediaAlt(emblemImage, 'Emblema de la barbería')
 
   return (
     <section className="relative w-full min-h-[100svh] overflow-hidden bg-atelier-surface-lowest px-4 sm:px-6 lg:px-10 pt-28 pb-16 sm:py-28 flex flex-col items-center justify-center text-center">
-      {/* Atmospheric Background Image with Moody Overlays */}
+      {/* Atmospheric Background Image with Moody Overlays & Local Fallback */}
       <div className="absolute inset-0 pointer-events-none">
-        <img
-          alt="Atmospheric Vintage Barbershop Interior"
-          className="w-full h-full object-cover object-center filter brightness-75 contrast-110"
-          src={bgUrl}
-        />
-        <div className="absolute inset-0 bg-atelier-surface-lowest/80" />
+        {mobileBgUrl ? (
+          <>
+            <FallbackImage
+              src={mobileBgUrl}
+              fallbackSrc={desktopBgUrl || FALLBACK_MEDIA.heroBg}
+              alt={mobileBgAlt}
+              className="sm:hidden w-full h-full object-cover object-center filter brightness-75 contrast-110"
+              fallbackNode={<HeroAtmosphericFallback />}
+            />
+            <FallbackImage
+              src={desktopBgUrl}
+              fallbackSrc={FALLBACK_MEDIA.heroBg}
+              alt={desktopBgAlt}
+              className="hidden sm:block w-full h-full object-cover object-center filter brightness-75 contrast-110"
+              fallbackNode={<HeroAtmosphericFallback />}
+            />
+          </>
+        ) : (
+          <FallbackImage
+            src={desktopBgUrl}
+            fallbackSrc={FALLBACK_MEDIA.heroBg}
+            alt={desktopBgAlt}
+            className="w-full h-full object-cover object-center filter brightness-75 contrast-110"
+            fallbackNode={<HeroAtmosphericFallback />}
+          />
+        )}
+        <div className="absolute inset-0 bg-atelier-surface-lowest/75" />
         <div className="absolute inset-0 bg-gradient-to-t from-atelier-bg via-transparent to-black/60" />
       </div>
 
       <div className="relative z-10 flex flex-col items-center justify-center text-center max-w-4xl mx-auto w-full pt-2 sm:pt-6">
-        {/* Centered Retro Barber Emblem */}
-        {emblemUrl && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
-            className="mb-4 sm:mb-6 flex flex-col items-center"
-          >
-            <div className="relative flex items-center justify-center">
-              <div className="absolute inset-0 blur-2xl bg-black/50 scale-125 -z-10 rounded-full" />
-              <img
-                alt="Barbershop Traditional Grooming Co Emblem"
-                className="w-20 sm:w-28 lg:w-32 h-auto object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
-                src={emblemUrl}
-              />
-            </div>
-          </motion.div>
-        )}
+        {/* Centered Retro Barber Emblem (custom media or crisp SVG fallback) */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }}
+          className="mb-4 sm:mb-6 flex flex-col items-center"
+        >
+          <div className="relative flex items-center justify-center">
+            <div className="absolute inset-0 blur-2xl bg-black/50 scale-125 -z-10 rounded-full" />
+            <FallbackImage
+              src={emblemUrl}
+              alt={emblemAlt}
+              className="w-20 sm:w-28 lg:w-32 h-auto object-contain filter drop-shadow-[0_12px_24px_rgba(0,0,0,0.85)] drop-shadow-[0_4px_8px_rgba(0,0,0,0.5)]"
+              fallbackNode={<BarberEmblemFallback label={emblemAlt} />}
+            />
+          </div>
+        </motion.div>
 
         {/* Monumental Typography Block */}
         <div className="space-y-3 sm:space-y-4 max-w-3xl mx-auto">

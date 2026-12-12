@@ -31,6 +31,8 @@ import {
 } from '@phosphor-icons/react/dist/ssr'
 import { Icon } from '@iconify/react'
 import type { BentoItem, BentoSectionProps } from '@/types/landing'
+import { FALLBACK_MEDIA, extractMediaAlt, extractMediaUrl } from '@/lib/mediaFallback'
+import { FallbackImage } from '@/components/media/FallbackImage'
 
 export type { BentoItem, BentoSectionProps }
 
@@ -117,8 +119,7 @@ const defaultItems: BentoItem[] = [
     size: 'large',
     description:
       'Apertura milimétrica de folículos mediante vapor saturado con esencias de cedro y árbol de té. Ablandamiento capilar exhaustivo que permite un deslizamiento sin fricción de la navaja tradicional.',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuD47NyGMMqHbcPqQRSJney3b4HASzaki0nBzRrfDze7n549NS21yjhDxeu1AZjwfVNL1bmS4bUsU1QXi8f8IB-TbgxkizAcSyJgNAU542vU9T76Ap4t6JfyYVRZ6uZ7R5xQ7kB2gx4RArS7__1gtIw0gYTLgzdxgLrE5CmoVHjOGE58udha57nrA6b0Zf1Q4O9sPT5kfWebRsnDp_Nu7AVIW5Zg02VXLSJnZ_FSn7FA',
+    image: FALLBACK_MEDIA.bentoRitual,
   },
   {
     title: 'Puntualidad absoluta',
@@ -145,44 +146,69 @@ const defaultItems: BentoItem[] = [
     size: 'large',
     description:
       'Un momento de pausa antes o después de tu servicio. Degusta espressos de micro-lotes de altura o una selección de cerveza artesanal fría mientras disfrutas de nuestra selección musical analógica.',
-    image:
-      'https://lh3.googleusercontent.com/aida-public/AB6AXuAX-l8-47DTvsVTl8QKxsq350-7Q7fHkvoNzEZO3B8ONdcNCzrxBC7dV199iOI7gdOItYDBH6eXtmC_bZ9iuUdS6szvdycmJzsD2PGvPEQeU5ulK75Rph58z8kPGBDgKmR1OE8fXQMgx-lHQsbv9kqLMJClHPhMyv2eecVATl7fPDagsPcLnHcYEC-3cyaY9UCJv_ES4Al4BQRxXywEsgoBZNvRAk9qlHbcq9fhjfp0',
+    image: FALLBACK_MEDIA.bentoHospitality,
   },
 ]
 
-function renderBentoIcon(item: BentoItem, index: number) {
+function renderBentoIcon(
+  item: BentoItem,
+  index: number,
+  size = 24,
+  className = 'text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200',
+) {
   const rawKey = item.icon === 'custom' ? item.customIcon : item.icon
   const cleanKey = rawKey?.trim().toLowerCase()
 
   if (cleanKey && ICON_MAP[cleanKey]) {
     const IconComp = ICON_MAP[cleanKey]
-    return <IconComp size={24} className="text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+    return <IconComp size={size} className={className} />
   }
 
   // Fallback to Iconify client component if custom string is not in local icon map
   if (cleanKey) {
-    return <Icon icon={cleanKey} className="w-6 h-6 text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+    return (
+      <Icon
+        icon={cleanKey}
+        width={size}
+        height={size}
+        className={className}
+      />
+    )
   }
 
   const text = `${item.title} ${item.tag || ''}`.toLowerCase()
   if (text.includes('toalla') || text.includes('vapor') || text.includes('termico')) {
-    return <Sparkle size={24} className="text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+    return <Sparkle size={size} className={className} />
   }
   if (text.includes('cafe') || text.includes('cerveza') || text.includes('cortesia')) {
-    return <Coffee size={24} className="text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+    return <Coffee size={size} className={className} />
   }
   if (text.includes('puntualidad') || text.includes('tiempo') || text.includes('disciplina')) {
-    return <Clock size={24} className="text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+    return <Clock size={size} className={className} />
   }
   if (text.includes('botanic') || text.includes('extract') || text.includes('apothecary')) {
-    return <Flask size={24} className="text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+    return <Flask size={size} className={className} />
   }
   if (text.includes('calidad') || text.includes('producto') || text.includes('grado')) {
-    return <CheckCircle size={24} className="text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+    return <CheckCircle size={size} className={className} />
   }
   const fallbackIcons = [Sparkle, Clock, Flask, Coffee, CheckCircle]
   const IconComp = fallbackIcons[index % fallbackIcons.length]
-  return <IconComp size={24} className="text-atelier-gold group-hover:text-atelier-accent transition-colors duration-200" />
+  return <IconComp size={size} className={className} />
+}
+
+function BentoDecorativeBackdrop({ item, idx }: { item: BentoItem; idx: number }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute inset-0 pointer-events-none overflow-hidden"
+    >
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_85%_80%,_rgba(212,155,66,0.12)_0%,_transparent_62%)]" />
+      <div className="absolute -bottom-6 -right-4 opacity-[0.07] group-hover:opacity-[0.12] transition-opacity duration-300">
+        {renderBentoIcon(item, idx, 160, 'text-atelier-gold')}
+      </div>
+    </div>
+  )
 }
 
 export function BentoSection({
@@ -210,13 +236,8 @@ export function BentoSection({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {displayItems.map((item, idx) => {
             const isWide = item.size === 'large'
-            const mediaObj = typeof item.image === 'object' && item.image !== null ? item.image : null
-            const imageUrl =
-              typeof item.image === 'string'
-                ? item.image
-                : mediaObj && 'url' in mediaObj
-                ? (mediaObj.url as string)
-                : null
+            const imageUrl = extractMediaUrl(item.image)
+            const imageAlt = extractMediaAlt(item.image, item.title)
 
             const hasImage = Boolean(imageUrl)
 
@@ -233,11 +254,12 @@ export function BentoSection({
                   } relative group overflow-hidden bg-atelier-surface-low p-8 sm:p-10 flex flex-col justify-between min-h-[360px] rounded-sm`}
                 >
                   <div className="absolute inset-0 opacity-25 group-hover:opacity-35 transition-opacity duration-300">
-                    <img
-                      src={imageUrl!}
-                      alt={item.title}
+                    <FallbackImage
+                      src={imageUrl}
+                      alt={imageAlt}
                       className="w-full h-full object-cover filter saturate-50"
                       loading="lazy"
+                      fallbackNode={<BentoDecorativeBackdrop item={item} idx={idx} />}
                     />
                   </div>
                   <div className="relative z-10 flex justify-between items-start">
@@ -271,9 +293,10 @@ export function BentoSection({
                 transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.23, 1, 0.32, 1] }}
                 className={`${
                   isWide ? 'md:col-span-2' : 'md:col-span-1'
-                } bg-atelier-surface-low p-8 flex flex-col justify-between rounded-sm`}
+                } relative group overflow-hidden bg-atelier-surface-low p-8 flex flex-col justify-between rounded-sm`}
               >
-                <div className="flex justify-between items-start">
+                {isWide && <BentoDecorativeBackdrop item={item} idx={idx} />}
+                <div className="relative z-10 flex justify-between items-start">
                   {item.tag && (
                     <span className="text-xs font-medium px-3 py-1 bg-atelier-surface-highest text-atelier-gold border border-atelier-gold/20 rounded-sm">
                       {item.tag}
@@ -283,7 +306,7 @@ export function BentoSection({
                     {renderBentoIcon(item, idx)}
                   </div>
                 </div>
-                <div className="space-y-3 mt-8">
+                <div className="relative z-10 space-y-3 mt-8">
                   {item.metric && (
                     item.metric.includes('m') ? (
                       <div className="text-4xl font-light leading-none text-atelier-text tabular-nums">
@@ -297,7 +320,7 @@ export function BentoSection({
                     )
                   )}
                   <h3 className="text-lg font-medium text-atelier-text">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-atelier-secondary/80 font-light leading-relaxed">
+                  <p className="text-xs sm:text-sm text-atelier-secondary/80 font-light leading-relaxed max-w-lg">
                     {item.description}
                   </p>
                 </div>

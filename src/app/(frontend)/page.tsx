@@ -109,6 +109,7 @@ export default async function HomePage() {
           secondaryCtaLabel={hero?.secondaryCtaLabel}
           secondaryCtaUrl={hero?.secondaryCtaUrl}
           backgroundImage={hero?.backgroundImage}
+          mobileImage={hero?.mobileImage}
           emblemImage={hero?.emblemImage}
         />
 

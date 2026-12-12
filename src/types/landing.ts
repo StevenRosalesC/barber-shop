@@ -13,6 +13,7 @@ export interface HeroSectionProps {
   secondaryCtaLabel?: string | null
   secondaryCtaUrl?: string | null
   backgroundImage?: number | Media | string | null
+  mobileImage?: number | Media | string | null
   emblemImage?: number | Media | string | null
 }
 

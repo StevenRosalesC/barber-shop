@@ -5,6 +5,7 @@ import config from '@/payload.config'
 import type { LandingPage as LandingPageType } from '@/payload-types'
 import type { BusinessInfo, FaqItem, ServiceItem } from '@/types/landing'
 import { getRuntimeEnv, resolveSiteUrl } from '@/lib/payloadOrigins'
+import { FALLBACK_MEDIA } from '@/lib/mediaFallback'
 
 const DEFAULT_BRAND = 'Barbershop'
 const DEFAULT_DESCRIPTION =
@@ -117,7 +118,8 @@ export function buildBaseMetadata(businessInfo: BusinessInfo | null): Metadata {
     resolveMediaUrl(businessInfo?.logo, siteUrl)
   const faviconUrl =
     resolveMediaUrl(businessInfo?.favicon, siteUrl) ||
-    resolveMediaUrl(businessInfo?.logo, siteUrl)
+    resolveMediaUrl(businessInfo?.logo, siteUrl) ||
+    resolveMediaUrl(FALLBACK_MEDIA.favicon, siteUrl)
 
   let metadataBase: URL | undefined
   try {
